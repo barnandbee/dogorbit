@@ -60,7 +60,7 @@
 
     woof(dog) {
       if (!this.ctx) return;
-      const base = { alfie: 340, junie: 470, zeke: 230 }[dog] || 340;
+      const base = { alfie: 340, junie: 470, zeke: 230, sebbie: 400 }[dog] || 340;
       for (let k = 0; k < 2; k++) {
         const t = this.ctx.currentTime + k * 0.2;
         const o = this.ctx.createOscillator(); o.type = 'sawtooth';

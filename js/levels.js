@@ -134,7 +134,7 @@
     },
     {
       type: 'lights', name: 'Wake the Pack', n: 4, treat: 'meatball', dogs: ['a', 'j', 'z'],
-      intro: 'Zeke is a big dog, so he boops a big square! Use all three dogs to wake every star.',
+      intro: 'Zeke is a big dog with a big boop: a whole square! Use all three dogs to wake every star.',
       scramble: [[5, 'z'], [3, 'a'], [14, 'j']],
     },
     {
@@ -162,6 +162,33 @@
       intro: 'The last one! Draw a giant star together to reach the Meatball Nebula.',
       strokes: [
         { closed: true, pts: [[50, 14, 'a'], [58, 37, 'j'], [82, 37, 'z'], [63, 52, 'a'], [70, 76, 'j'], [50, 62, 'z'], [30, 76, 'a'], [37, 52, 'j'], [18, 37, 'z'], [42, 37, 'a']] },
+      ],
+    },
+    // ---------------- Secret level: a three-stop tour of London ----------------
+    {
+      type: 'tour', name: 'London Tour', secret: true, london: true, dogs: ['a', 'j', 'z'], ending: 'sebbie',
+      stages: [
+        {
+          type: 'constellation', name: 'Big Ben', treat: 'crumpet',
+          intro: 'Secret level! First stop on the London tour: draw Big Ben in the stars.',
+          strokes: [
+            { closed: true, pts: [[50, 8, 'a'], [60, 24, 'a'], [60, 62, 'j'], [66, 80, 'j'], [34, 80, 'z'], [40, 62, 'z'], [40, 24, 'a']] },
+            { closed: false, pts: [[50, 38, 'j']] },
+          ],
+        },
+        {
+          type: 'sling', name: 'London Eye', preview: 1.8,
+          intro: 'Next stop: the London Eye! Fly round it to reach the crumpets.',
+          starts: { a: [12, 90], j: [88, 90], z: [50, 90] },
+          planets: [{ x: 50, y: 46, r: 12, m: 17000, kind: 'eye' }],
+          rocks: [{ x: 24, y: 58, r: 4 }, { x: 76, y: 58, r: 4 }],
+          treats: [{ x: 86, y: 14, owner: 'a', type: 'crumpet' }, { x: 14, y: 14, owner: 'j', type: 'crumpet' }, { x: 50, y: 8, owner: 'z', type: 'crumpet' }],
+        },
+        {
+          type: 'lights', name: 'Tower Bridge', n: 3, treat: 'crumpet',
+          intro: 'Last stop: switch on all the lights of Tower Bridge!',
+          scramble: [[4, 'z'], [0, 'a'], [8, 'j']],
+        },
       ],
     },
   ];

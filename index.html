@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="description" content="Dog Orbit: Alfie and Junie, dog astronauts, solve star puzzles across the galaxy to reach space treats.">
+  <meta name="description" content="Dog Orbit: Alfie, Junie, Zeke and Sebbie, dog astronauts, solve star puzzles across the galaxy to reach space treats.">
   <title>Dog Orbit</title>
   <link rel="icon" href="assets/alfie.png">
   <link rel="apple-touch-icon" href="assets/alfie.png">
@@ -22,7 +22,7 @@
   <header id="topbar" class="hidden">
     <button id="btnMap" class="icon" aria-label="Galaxy map">🗺️</button>
     <div id="lvlName"></div>
-    <div id="treats" aria-label="Treats collected"><span><img class="ti" data-t="cheese" alt="Moon cheese"> <b id="cntCheese">0</b></span><span><img class="ti" data-t="ball" alt="Tennis balls"> <b id="cntBall">0</b></span><span id="meatCount" class="hidden"><img class="ti" data-t="meatball" alt="Meteor meatballs"> <b id="cntMeat">0</b></span></div>
+    <div id="treats" aria-label="Treats collected"><span><img class="ti" data-t="cheese" alt="Moon cheese"> <b id="cntCheese">0</b></span><span><img class="ti" data-t="ball" alt="Tennis balls"> <b id="cntBall">0</b></span><span id="meatCount" class="hidden"><img class="ti" data-t="meatball" alt="Meteor meatballs"> <b id="cntMeat">0</b></span><span id="crumpetCount" class="hidden"><img class="ti" data-t="crumpet" alt="Crumpets"> <b id="cntCrumpet">0</b></span></div>
     <button id="btnMute" class="icon" aria-label="Sound on">🔊</button>
   </header>
 
@@ -46,10 +46,16 @@
       <span class="nm">Zeke</span>
       <span class="pat">⊞</span>
     </button>
+    <button class="dogbtn sebbie hidden" id="btnSebbie" aria-label="Fly as Sebbie">
+      <span class="face"><img src="assets/sebbie.png" alt=""></span>
+      <span class="nm">Sebbie</span>
+      <span class="pat">+</span>
+    </button>
   </footer>
 
   <div id="mapFoot" class="hidden">
     <button id="btnGalaxy" class="galaxy hidden">Zeke's Galaxy ➜</button>
+    <button id="btnCrew" class="galaxy crewbtn hidden">🐾 Crew</button>
     <button id="btnRestart" class="small">Start over</button>
   </div>
 
@@ -95,8 +101,33 @@
       <p>Alfie, Junie and Zeke ate the biggest meteor meatball in the universe. Best. Day. Ever.</p>
       <div class="row">
         <button id="btnPackMap" class="mid-btn">Map</button>
-        <button id="btnPackAgain" class="big">Fly again</button>
+        <button id="btnSecret" class="big">Secret level ➜</button>
       </div>
+    </div>
+  </section>
+
+  <section id="sebbiePanel" class="screen hidden">
+    <div class="panel end">
+      <h2>Sebbie joined! 🎉</h2>
+      <p>Sebbie came all the way from London on the Tube. Tap <b>🐾 Crew</b> on the map to choose who flies on every level.</p>
+      <div class="row">
+        <button id="btnSebMap" class="mid-btn">Map</button>
+        <button id="btnSebCrew" class="big">Choose crew ➜</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="crewPanel" class="screen hidden">
+    <div class="panel crew">
+      <h2>Choose your crew</h2>
+      <p class="small">Tap a dog to swap who flies in that spot.</p>
+      <div class="slots">
+        <button class="slot" data-slot="a"><span class="sface"><img alt=""></span><span class="nm"></span><span class="spat">+ boop</span></button>
+        <button class="slot" data-slot="j"><span class="sface"><img alt=""></span><span class="nm"></span><span class="spat">× boop</span></button>
+        <button class="slot" data-slot="z"><span class="sface"><img alt=""></span><span class="nm"></span><span class="spat">⊞ boop</span></button>
+      </div>
+      <p id="crewBench" class="small"></p>
+      <div class="row"><button id="btnCrewDone" class="big">Done</button></div>
     </div>
   </section>
 

@@ -5,10 +5,11 @@
     a: '#ffc23d', aDeep: '#e8970c',
     j: '#5fd3ff', jDeep: '#1c8fd6',
     z: '#ff6b4a', zDeep: '#c43d22',
+    s: '#b47cff', sDeep: '#7a3fd1',
   };
   // per-dog face placement inside the helmet: image height and vertical offset (head radii)
-  const FACE = { alfie: [2.15, 0.02], junie: [2.25, 0.08], zeke: [2.2, 0.08] };
-  const PAW = { alfie: '#b9ab9f', junie: '#3a3a44', zeke: '#c98a4a' };
+  const FACE = { alfie: [2.15, 0.02], junie: [2.25, 0.08], zeke: [2.2, 0.08], sebbie: [2.12, 0.04] };
+  const PAW = { alfie: '#b9ab9f', junie: '#3a3a44', zeke: '#c98a4a', sebbie: '#c98a4a' };
 
   const imgs = {};
   function loadImages(list, done) {
@@ -181,8 +182,31 @@
     ctx.restore();
   }
 
+  function drawCrumpet(ctx, x, y, r, rot = 0) {
+    // A buttery crumpet: golden side, holey top, melting butter
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(rot * 0.3);
+    glow(ctx, 0, 0, r * 2, 'rgba(255,200,90,0.4)');
+    const ry = r * 0.55, th = r * 0.42;
+    ctx.fillStyle = '#c47a2c';
+    ctx.beginPath(); ctx.ellipse(0, th / 2, r, ry, 0, 0, Math.PI); ctx.lineTo(-r, -th / 2); ctx.ellipse(0, -th / 2, r, ry, 0, Math.PI, 0, true); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(120,60,20,0.35)';
+    ctx.beginPath(); ctx.ellipse(0, th / 2, r, ry, 0, 0, Math.PI); ctx.lineTo(-r, th / 2 - th * 0.35); ctx.ellipse(0, th / 2 - th * 0.35, r, ry, 0, Math.PI, 0, true); ctx.closePath(); ctx.fill();
+    const g = ctx.createRadialGradient(-r * 0.3, -th / 2 - ry * 0.3, r * 0.1, 0, -th / 2, r);
+    g.addColorStop(0, '#ffe3a3'); g.addColorStop(1, '#e8b25e');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, -th / 2, r, ry, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(150,90,30,0.55)';
+    for (const [hx, hy, hr] of [[-0.55, -0.1, 0.09], [-0.2, -0.35, 0.08], [0.2, -0.3, 0.1], [0.55, -0.05, 0.08], [-0.35, 0.3, 0.08], [0.1, 0.35, 0.09], [0.45, 0.35, 0.07], [-0.05, 0.02, 0.07], [0.7, 0.2, 0.06], [-0.7, 0.2, 0.06]]) {
+      ctx.beginPath(); ctx.ellipse(hx * r, -th / 2 + hy * ry, hr * r, hr * r * 0.6, 0, 0, TAU); ctx.fill();
+    }
+    ctx.fillStyle = '#fff2a8'; ctx.strokeStyle = '#f2d36b'; ctx.lineWidth = r * 0.04;
+    ctx.beginPath(); ctx.moveTo(-r * 0.25, -th / 2 - ry * 0.05); ctx.lineTo(r * 0.12, -th / 2 - ry * 0.35); ctx.lineTo(r * 0.38, -th / 2 - ry * 0.02); ctx.lineTo(r * 0.02, -th / 2 + ry * 0.3); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
   function drawTreat(ctx, type, x, y, size, rot) {
-    if (type === 'meatball') drawMeatball(ctx, x, y, size * 0.8, rot);
+    if (type === 'crumpet') drawCrumpet(ctx, x, y, size * 0.95, rot);
+    else if (type === 'meatball') drawMeatball(ctx, x, y, size * 0.8, rot);
     else if (type === 'cheese') drawCheese(ctx, x, y, size, rot);
     else drawBall(ctx, x, y, size * 0.85, rot);
   }
@@ -193,6 +217,23 @@
     glow(ctx, x, y, r * 1.8, kind === 'purple' ? 'rgba(190,120,255,0.35)' : kind === 'cheese' ? 'rgba(255,210,80,0.3)' : 'rgba(200,255,80,0.3)');
     if (kind === 'meatball') {
       drawMeatball(ctx, x, y, r, t * 0.1, false);
+      ctx.restore();
+      return;
+    }
+    if (kind === 'eye') {
+      // the London Eye: a slowly turning wheel with pods, on an A-frame leg
+      ctx.strokeStyle = '#cfd8e8'; ctx.lineWidth = r * 0.1;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - r * 0.55, y + r * 1.35); ctx.moveTo(x, y); ctx.lineTo(x + r * 0.15, y + r * 1.35); ctx.stroke();
+      ctx.lineWidth = r * 0.09; ctx.strokeStyle = '#eef3fb';
+      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
+      ctx.lineWidth = r * 0.03; ctx.strokeStyle = 'rgba(220,230,245,0.7)';
+      for (let i = 0; i < 16; i++) { const a = t * 0.15 + (i / 16) * TAU; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); ctx.stroke(); }
+      for (let i = 0; i < 16; i++) {
+        const a = t * 0.15 + (i / 16) * TAU;
+        ctx.fillStyle = i % 4 === 0 ? '#ff6fb5' : '#bfe6ff';
+        ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * r * 1.08, y + Math.sin(a) * r * 1.08, r * 0.09, r * 0.065, a, 0, TAU); ctx.fill();
+      }
+      ctx.fillStyle = '#eef3fb'; ctx.beginPath(); ctx.arc(x, y, r * 0.14, 0, TAU); ctx.fill();
       ctx.restore();
       return;
     }
@@ -270,7 +311,7 @@
     ctx.scale(sc, sc);
 
     if (opt.active) {
-      glow(ctx, 0, r * 0.6, r * 3.1, { alfie: 'rgba(255,194,61,0.55)', junie: 'rgba(95,211,255,0.55)', zeke: 'rgba(255,107,74,0.55)' }[dog.id]);
+      glow(ctx, 0, r * 0.6, r * 3.1, { alfie: 'rgba(255,194,61,0.55)', junie: 'rgba(95,211,255,0.55)', zeke: 'rgba(255,107,74,0.55)', sebbie: 'rgba(180,124,255,0.55)' }[dog.id]);
     }
 
     const furPaw = PAW[dog.id] || '#888';
@@ -436,6 +477,74 @@
     ctx.restore();
   }
 
+  // ---------- London ----------
+  // A night skyline along the bottom of the play area, with the Thames below it.
+  function drawLondon(ctx, x0, yBase, w, t) {
+    const u = w / 100;
+    ctx.save();
+    ctx.fillStyle = 'rgba(12,10,40,0.85)';
+    ctx.beginPath(); ctx.moveTo(x0, yBase);
+    const line = [
+      [0, -6], [4, -6], [4, -10], [7, -10], [7, -6],                          // houses
+      [9, -6], [9, -24], [8.4, -24], [10, -31], [11.6, -24], [11, -24], [11, -6], // Big Ben
+      [14, -6], [14, -12], [20, -12], [20, -6],                                   // Parliament
+      [33, -6], [33, -9], [36, -9], [36, -14], [38, -18], [40, -14], [40, -9], [43, -9], [43, -6], // St Paul's
+      [50, -6], [50, -10], [52, -10], [52, -6],
+      [58, -6], [58, -11], [60, -11], [60, -16], [62, -16], [62, -11], [64, -11], [64, -6], // Tower Bridge left tower
+      [70, -6], [70, -11], [72, -11], [72, -16], [74, -16], [74, -11], [76, -11], [76, -6], // right tower
+      [82, -6], [86, -34], [90, -6],                                              // the Shard
+      [95, -6], [95, -9], [100, -9], [100, 0],
+    ];
+    for (const [lx, ly] of line) ctx.lineTo(x0 + lx * u, yBase + ly * u);
+    ctx.lineTo(x0, yBase); ctx.closePath(); ctx.fill();
+    // St Paul's dome
+    ctx.beginPath(); ctx.arc(x0 + 38 * u, yBase - 13 * u, 3 * u, Math.PI, TAU); ctx.fill();
+    // Tower Bridge walkways
+    ctx.fillRect(x0 + 62 * u, yBase - 14.5 * u, 8 * u, 1.2 * u);
+    ctx.fillRect(x0 + 52 * u, yBase - 7 * u, 30 * u, 1.2 * u);
+    // Big Ben clock
+    ctx.fillStyle = 'rgba(255,236,160,0.95)';
+    ctx.beginPath(); ctx.arc(x0 + 10 * u, yBase - 21 * u, 0.9 * u, 0, TAU); ctx.fill();
+    // twinkling windows
+    for (let i = 0; i < 40; i++) {
+      const wx = (i * 37.7) % 100, wy = 2 + ((i * 13.3) % 7);
+      if (Math.sin(t * 0.7 + i * 3.1) > 0.2) {
+        ctx.fillStyle = 'rgba(255,220,130,0.8)';
+        ctx.fillRect(x0 + wx * u, yBase - wy * u, 0.5 * u, 0.6 * u);
+      }
+    }
+    // the Thames
+    const g = ctx.createLinearGradient(0, yBase, 0, yBase + 8 * u);
+    g.addColorStop(0, 'rgba(40,60,140,0.6)'); g.addColorStop(1, 'rgba(20,20,70,0)');
+    ctx.fillStyle = g; ctx.fillRect(x0, yBase, w, 8 * u);
+    ctx.strokeStyle = 'rgba(255,220,130,0.35)'; ctx.lineWidth = 0.3 * u;
+    for (let i = 0; i < 6; i++) {
+      const rx = x0 + ((i * 17 + t * 3) % 100) * u, ry = yBase + (1.5 + (i % 3) * 1.8) * u;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + 4 * u, ry); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // A London Underground train carriage, s = length
+  function drawTube(ctx, x, y, s) {
+    const h = s * 0.3;
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = '#e9edf3'; roundRect(ctx, -s / 2, -h / 2, s, h, h * 0.25); ctx.fill();
+    ctx.fillStyle = '#d7262e'; roundRect(ctx, s / 2 - s * 0.14, -h / 2, s * 0.14, h, h * 0.25); ctx.fill();
+    ctx.fillRect(-s / 2, h * 0.18, s, h * 0.14);
+    ctx.fillStyle = '#1f4aa8'; ctx.fillRect(-s / 2, h * 0.32, s - s * 0.14, h * 0.1);
+    ctx.fillStyle = '#2b3550';
+    for (let i = 0; i < 5; i++) roundRect(ctx, -s / 2 + s * (0.05 + i * 0.16), -h * 0.32, s * 0.1, h * 0.36, h * 0.06), ctx.fill();
+    ctx.fillStyle = '#ffe9a0'; ctx.beginPath(); ctx.arc(s / 2 - s * 0.04, h * 0.05, h * 0.07, 0, TAU); ctx.fill();
+    // roundel
+    const rx = -s * 0.1, ry = -h * 0.42;
+    ctx.strokeStyle = '#d7262e'; ctx.lineWidth = h * 0.09;
+    ctx.beginPath(); ctx.arc(rx, ry, h * 0.17, 0, TAU); ctx.stroke();
+    ctx.fillStyle = '#1f4aa8'; ctx.fillRect(rx - h * 0.28, ry - h * 0.05, h * 0.56, h * 0.1);
+    ctx.fillStyle = '#333'; ctx.beginPath(); ctx.arc(-s * 0.32, h / 2, h * 0.1, 0, TAU); ctx.arc(s * 0.3, h / 2, h * 0.1, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
   function roundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
@@ -461,5 +570,5 @@
     ctx.restore();
   }
 
-  root.ART = { COLORS, imgs, loadImages, starPath, roundStar, glow, drawBackground, drawCheese, drawBall, drawMeatball, drawTreat, drawPlanet, drawRock, drawWormhole, drawDog, drawBubble, roundRect, TAU };
+  root.ART = { COLORS, imgs, loadImages, starPath, roundStar, glow, drawBackground, drawCheese, drawBall, drawMeatball, drawCrumpet, drawLondon, drawTube, drawTreat, drawPlanet, drawRock, drawWormhole, drawDog, drawBubble, roundRect, TAU };
 })(window);
