@@ -25,14 +25,15 @@
     let p = null;
     try { p = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { /* ignore */ }
     if (!p || !Array.isArray(p.done)) p = { done: [] };
-    return Object.assign({ cheese: 0, ball: 0, meat: 0, crumpet: 0, coneOff: false, muted: false, metZeke: false, sebbie: false, crew: null }, p);
+    return Object.assign({ cheese: 0, ball: 0, meat: 0, crumpet: 0, coneOff: false, muted: false, metZeke: false, sebbie: false, crew: null, walkBest: 0, sawWalk: false }, p);
   }
   function saveProg() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(prog)); } catch (e) { /* ignore */ } }
   const isUnlocked = (i) => i === 0 || prog.done.includes(i - 1) || prog.done.includes(i);
   const zekeUnlocked = () => prog.done.includes(FIRST_GALAXY - 1);
   const finishedGame = () => prog.done.includes(LAST_MAIN);
   const sebbieUnlocked = () => !!prog.sebbie;
-  function resetProgress() { prog.done = []; prog.coneOff = false; prog.metZeke = false; prog.sebbie = false; prog.crew = null; saveProg(); applyCrew(); }
+  const walkUnlocked = () => sebbieUnlocked();
+  function resetProgress() { prog.done = []; prog.coneOff = false; prog.metZeke = false; prog.sebbie = false; prog.crew = null; prog.sawWalk = false; saveProg(); applyCrew(); }
 
   // ---------- dogs ----------
   // Slots: 'a' (+ boop), 'j' (× boop), 'z' (square boop). KEYS says which dog fills each slot.
@@ -190,7 +191,7 @@
     top: $('topbar'), bar: $('dogbar'), toast: $('toast'), title: $('title'), win: $('win'), end: $('endPanel'), pack: $('packPanel'),
     btnAlfie: $('btnAlfie'), btnJunie: $('btnJunie'), btnZeke: $('btnZeke'), btnSebbie: $('btnSebbie'), btnHint: $('btnHint'), btnReset: $('btnReset'),
     btnMap: $('btnMap'), btnMute: $('btnMute'), lvlName: $('lvlName'), mapFoot: $('mapFoot'), btnGalaxy: $('btnGalaxy'),
-    btnCrew: $('btnCrew'), crew: $('crewPanel'), seb: $('sebbiePanel'),
+    btnCrew: $('btnCrew'), crew: $('crewPanel'), seb: $('sebbiePanel'), walk: $('walkPanel'),
   };
   const BTN = { alfie: ui.btnAlfie, junie: ui.btnJunie, zeke: ui.btnZeke, sebbie: ui.btnSebbie };
   const btnFor = (id) => BTN[id];
@@ -204,6 +205,7 @@
     ui.pack.classList.add('hidden');
     ui.seb.classList.add('hidden');
     ui.crew.classList.add('hidden');
+    ui.walk.classList.add('hidden');
     hideToast();
   }
   const ICON = {};
@@ -271,7 +273,8 @@
     let botH = 10;
     const barOn = !ui.bar.classList.contains('hidden');
     const three = ui.bar.classList.contains('three');
-    const side = barOn && W > H * 1.2 && W >= 640 && (!three || H >= 600);
+    const walk = ui.bar.classList.contains('walk');
+    const side = barOn && W > H * 1.2 && W >= 640 && (walk ? H < 600 : !three || H >= 600);
     if (ui.bar.classList.contains('side') !== side) ui.bar.classList.toggle('side', side);
     view.side = side;
     if (barOn && !side) botH = ui.bar.offsetHeight + 6;
@@ -840,6 +843,9 @@
         flyTo(z, tx, ty, 1.6, () => { say(z, "Woof! I'm Zeke!", 2.6); SND.woof('zeke'); sparks(z.x, z.y, z.color, 20, 35); });
         toast('Zeke has joined the crew! He loves meteor meatballs.', 5000);
         prog.metZeke = true; saveProg();
+      } else if (this.page === 1 && walkUnlocked() && !prog.sawWalk) {
+        prog.sawWalk = true; saveProg();
+        setTimeout(() => toast('One last secret: Space Walkies! Tap the comet planet.', 5000), 600);
       } else if (!prog.done.length) toast('Tap the glowing planet to start!', 4000);
     },
     current() {
@@ -904,12 +910,26 @@
           ctx.fillText(pg.finalLabel, x, y - r - pl(3.5)); ctx.restore();
         }
       });
+      if (this.page === 1 && walkUnlocked()) {
+        const [wx, wy] = WALK_NODE, x = px(wx), y = py(wy), r = pl(7) * (1 + 0.05 * Math.sin(T * 4));
+        A.glow(ctx, x, y, r * 2.2, 'rgba(120,240,255,0.45)');
+        const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+        g.addColorStop(0, '#fff'); g.addColorStop(0.3, '#2fb6c9'); g.addColorStop(1, '#1b1446');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+        ctx.strokeStyle = '#8ff3ff'; ctx.lineWidth = pl(0.6); ctx.stroke();
+        A.drawComet(ctx, x + r * 0.1, y + r * 0.05, r * 0.32, T, 0, 1);
+        ctx.save(); ctx.textAlign = 'center'; ctx.font = `800 ${Math.max(11, pl(3))}px "Baloo 2", system-ui, sans-serif`;
+        ctx.fillStyle = '#8ff3ff'; ctx.fillText('Space Walkies', x, y - r - pl(2.5));
+        if (prog.walkBest) { ctx.fillStyle = '#ffe066'; ctx.fillText(`Best ${prog.walkBest} m`, x, y + r + pl(4.5)); }
+        ctx.restore();
+      }
       for (const d of this.crew) drawDogAt(d, 3.8);
       drawParts();
       drawBubbles(3.8);
     },
     down(w) {
       const pg = PAGES[this.page];
+      if (this.page === 1 && walkUnlocked() && Math.hypot(WALK_NODE[0] - w.x, WALK_NODE[1] - w.y) < 8.5) { SND.bleep(6); setScene(WalkiesScene); return; }
       for (let k = 0; k < pg.nodes.length; k++) {
         const nd = pg.nodes[k], i = pg.first + k;
         if (LEVELS[i].secret && !isUnlocked(i)) continue;
@@ -996,6 +1016,8 @@
     enter() {
       showUI({ top: true, bar: true });
       const { i, lv, cur, puzzle, keys } = LEVEL;
+      ui.bar.classList.remove('walk');
+      for (const d of ALL) { BTN[d.id].classList.remove('used'); BTN[d.id].querySelector('.nm').textContent = d.name; }
       ui.lvlName.textContent = lv.stages ? `London: ${cur.name} ${LEVEL.stage + 1}/${lv.stages.length}` : `${i + 1}. ${lv.name}`;
       ui.btnMap.textContent = '🗺️'; ui.btnMap.setAttribute('aria-label', 'Galaxy map');
       ui.btnReset.classList.toggle('hidden', !puzzle.reset);
@@ -1191,6 +1213,235 @@
     down() { SND.woof(['alfie', 'junie', 'zeke'][Math.floor(Math.random() * 3)]); },
   };
 
+
+  // ---------- Space Walkies: one launch per dog, as far as the pack can go ----------
+  const WK = window.DO_WALK, WP = WK.WP;
+  const WALK_NODE = [16, 30];
+  const WalkiesScene = {
+    enter() {
+      showUI({ top: true, bar: true });
+      ui.bar.classList.remove('three', 'showpat');
+      ui.bar.classList.add('walk');
+      applyCone(); applyCrew(); updateCounts();
+      stopDogs(); parts = []; bubbles = [];
+      this.team = unlockedDogs();
+      this.used = []; this.shots = []; this.eaten = new Set(); this.got = {}; this.squash = {};
+      this.pos = [WP.startX, WP.startY];
+      this.cur = null; this.flight = null; this.aim = null; this.state = 'pick';
+      this.camX = 0; this.lastBump = 0; this.shownDist = -1; this.launched = 0;
+      for (const d of ALL) {
+        const b = BTN[d.id];
+        b.classList.toggle('hidden', !this.team.includes(d));
+        b.classList.remove('used', 'active');
+        delete b.dataset.slot;
+        b.querySelector('.nm').textContent = d.name;
+        d.anim = null; d.thrust = false; d.tilt = 0;
+      }
+      ui.btnMap.textContent = '🗺️'; ui.btnMap.setAttribute('aria-label', 'Galaxy map');
+      ui.lvlName.textContent = 'Space Walkies';
+      toast(`Space Walkies! Pick a dog to launch. Each dog gets one go, starting where the last one stopped. ${prog.walkBest ? `Your best: ${prog.walkBest} m` : 'How far can the pack go?'}`, 7000);
+    },
+    dist() {
+      const x = this.flight ? this.flight.b.x : this.pos[0];
+      return Math.max(0, Math.round(x - WP.startX));
+    },
+    pick(id) {
+      if (this.state === 'fly' || this.state === 'done') { SND.woof(id); return; }
+      if (this.used.includes(id)) { SND.nope(); toast(`${dogs[id].name} has had a go! Pick another dog.`, 2000); return; }
+      hideToast();
+      const d = dogs[id];
+      this.cur = id; this.state = 'aim';
+      d.x = this.pos[0]; d.y = this.pos[1]; d.anim = null; d.tilt = 0; d.thrust = false;
+      setActive(id);
+      say(d, WK.STYLE[id].label, 2.6);
+    },
+    down(w) {
+      if (this.state === 'pick') {
+        for (const d of this.team) if (!this.used.includes(d.id)) flash(BTN[d.id], 'pulse');
+        toast('Pick a dog at the bottom first!', 2000);
+        return;
+      }
+      if (this.state !== 'aim') return;
+      this.aim = { sx: w.x, sy: w.y, px: 0, py: 0 };
+    },
+    move(w) {
+      if (!this.aim) return;
+      this.aim.px = w.x - this.aim.sx; this.aim.py = w.y - this.aim.sy;
+    },
+    up() {
+      const a = this.aim; this.aim = null;
+      if (!a || this.state !== 'aim') return;
+      if (Math.hypot(a.px, a.py) < WP.minPull) { if (!this.launched) toast('Drag backwards away from where you want to go, then let go!', 3500); return; }
+      const d = dogs[this.cur];
+      const v = WK.launchVelocity(a.px, a.py, WK.STYLE[this.cur]);
+      this.flight = { b: { x: d.x, y: d.y, vx: v.vx, vy: v.vy, t: 0 }, acc: 0, from: this.pos[0] };
+      this.state = 'fly'; this.launched++;
+      SND.whoosh(); sparks(d.x, d.y + 3, '#ffb347', 10, 25);
+    },
+    eat(t, d) {
+      this.eaten.add(t.id);
+      prog[COUNT_KEY[t.type]]++; saveProg(); updateCounts();
+      this.got[t.type] = (this.got[t.type] || 0) + 1;
+      d.chomp = 0.5; SND.chomp(); crumbs(t.x, t.y, t.type, 8);
+    },
+    stop(ev) {
+      const id = this.cur, d = dogs[id], f = this.flight;
+      this.flight = null;
+      d.thrust = false; d.tilt = 0;
+      const gain = Math.round(f.b.x - f.from);
+      this.pos = [f.b.x, f.b.y];
+      this.shots.push({ id, x: f.b.x, y: f.b.y, gain });
+      this.used.push(id);
+      BTN[id].classList.add('used'); BTN[id].classList.remove('active');
+      BTN[id].querySelector('.nm').textContent = `${gain} m`;
+      if (ev.type === 'land') { SND.bump(); sparks(d.x, d.y, d.color, 12, 25); say(d, gain >= 150 ? 'Woohoo! What a walk!' : gain >= 60 ? 'Landed!' : 'Oops, short one!', 2); }
+      else say(d, 'Phew, out of puff!', 2);
+      setTimeout(() => SND.woof(id), 300);
+      this.cur = null;
+      if (this.used.length >= this.team.length) { this.state = 'done'; setTimeout(() => this.finish(), 1600); }
+      else { this.state = 'pick'; setTimeout(() => { if (this.state === 'pick' && scene === this) toast('Who goes next? Pick a dog.', 2500); }, 1200); }
+    },
+    finish() {
+      if (scene !== this) return;
+      const total = Math.round(this.pos[0] - WP.startX);
+      const best = total > (prog.walkBest || 0);
+      if (best) { prog.walkBest = total; saveProg(); }
+      $('walkDist').textContent = `${total} m`;
+      $('walkBest').textContent = best ? 'New best! 🏆' : `Your best: ${prog.walkBest} m`;
+      $('walkDogs').innerHTML = this.shots.map((s) => `<span style="border-color:${dogs[s.id].color}"><img src="assets/${s.id}.png" alt=""><b>${dogs[s.id].name}</b><i>${s.gain} m</i></span>`).join('');
+      const got = Object.keys(this.got);
+      $('walkTreats').innerHTML = got.length ? 'Treats grabbed: ' + got.map((t) => `${iconHTML(t)} ${this.got[t]}`).join(' &nbsp; ') : 'Fly through treats to grab them!';
+      hideToast();
+      ui.walk.classList.remove('hidden');
+      if (best) { SND.fanfare(); sparks(this.pos[0], this.pos[1], '#ffe066', 30, 50); } else SND.win();
+    },
+    update(dt) {
+      for (const d of ALL) updateDog(d, dt);
+      for (const k in this.squash) { this.squash[k] -= dt * 1.5; if (this.squash[k] <= 0) delete this.squash[k]; }
+      const f = this.flight;
+      if (f) {
+        const d = dogs[this.cur], st = WK.STYLE[this.cur];
+        f.acc += dt;
+        while (f.acc >= WP.dt && this.flight) {
+          f.acc -= WP.dt;
+          const items = WK.near(f.b.x - 70, f.b.x + 70);
+          const ev = WK.step(f.b, st, items);
+          d.x = f.b.x; d.y = f.b.y;
+          d.tilt = clamp(f.b.vx * 0.006, -0.6, 0.6); d.thrust = f.b.t < 0.5;
+          for (const t of items.treats) {
+            if (!this.eaten.has(t.id) && Math.hypot(t.x - f.b.x, t.y - f.b.y) < WP.treatR + WP.dogR * 0.8) this.eat(t, d);
+          }
+          if (!ev) continue;
+          if (ev.type === 'comet') {
+            this.squash[ev.c.id] = 1; SND.pop(); setTimeout(() => SND.bleep(7), 60);
+            sparks(ev.c.x, ev.c.y, '#8ff3ff', 12, 40);
+          } else if (ev.type === 'wall') {
+            if (T - this.lastBump > 0.15) { this.lastBump = T; SND.bump(); }
+          } else this.stop(ev);
+        }
+      }
+      // camera keeps the dog about a third of the way across the screen
+      const S = view.S;
+      const focus = this.flight ? this.flight.b.x : this.pos[0];
+      let target = focus - ((W * 0.32 - view.ox) * 100) / S;
+      target = Math.max(0, target);
+      this.camX += (target - this.camX) * Math.min(1, dt * (this.flight ? 6 : 3));
+      this.camX = Math.max(this.camX, focus - ((W * 0.78 - view.ox) * 100) / S);
+      const dist = this.dist();
+      if (dist !== this.shownDist) { this.shownDist = dist; ui.lvlName.textContent = `Space Walkies: ${dist} m`; }
+    },
+    draw() {
+      const S = view.S, ox0 = view.ox;
+      view.ox = ox0 - (this.camX * S) / 100;
+      const xa = (-view.ox / S) * 100, xb = ((W - view.ox) / S) * 100;
+      // far-away specks drift slower than the course, so you can feel the speed
+      ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      const par = this.camX * 0.5;
+      for (let c = Math.floor((xa - this.camX + par) / 12) - 1; c <= Math.ceil((xb - this.camX + par) / 12) + 1; c++) {
+        const h = Math.sin(c * 127.1) * 43758.5453, fr = h - Math.floor(h);
+        const sx = px(c * 12 + this.camX - par + fr * 10), sy = py(fr * 100);
+        ctx.beginPath(); ctx.arc(sx, sy, pl(0.25 + fr * 0.3), 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+      // top and bottom edges (the dog bounces off these)
+      ctx.save(); ctx.strokeStyle = 'rgba(143,243,255,0.25)'; ctx.lineWidth = pl(0.5); ctx.setLineDash([pl(2), pl(2)]);
+      for (const yy of [0, 100]) { ctx.beginPath(); ctx.moveTo(0, py(yy)); ctx.lineTo(W, py(yy)); ctx.stroke(); }
+      // distance markers every 50 m
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.font = `700 ${Math.max(10, pl(2.6))}px "Baloo 2", system-ui, sans-serif`; ctx.textAlign = 'center';
+      for (let m = Math.max(50, Math.ceil((xa - WP.startX) / 50) * 50); m + WP.startX <= xb; m += 50) {
+        const x = px(m + WP.startX);
+        ctx.beginPath(); ctx.moveTo(x, py(2)); ctx.lineTo(x, py(98)); ctx.stroke();
+        ctx.fillText(`${m} m`, x, py(4.5));
+      }
+      ctx.restore();
+      // best-distance flag
+      if (prog.walkBest) {
+        const bx = WP.startX + prog.walkBest;
+        if (bx > xa - 5 && bx < xb + 5) {
+          ctx.save(); ctx.strokeStyle = '#ffe066'; ctx.lineWidth = pl(0.5);
+          ctx.beginPath(); ctx.moveTo(px(bx), py(98)); ctx.lineTo(px(bx), py(8)); ctx.stroke();
+          ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.moveTo(px(bx), py(8)); ctx.lineTo(px(bx + 6), py(10.5)); ctx.lineTo(px(bx), py(13)); ctx.fill();
+          ctx.font = `800 ${Math.max(10, pl(2.6))}px "Baloo 2", system-ui, sans-serif`; ctx.textAlign = 'left';
+          ctx.fillText('Best', px(bx + 1), py(17)); ctx.restore();
+        }
+      }
+      // start pad
+      if (xa < WP.startX + 10) {
+        ctx.save(); ctx.strokeStyle = 'rgba(255,224,102,0.7)'; ctx.lineWidth = pl(0.6); ctx.setLineDash([pl(1.2), pl(1)]);
+        ctx.beginPath(); ctx.ellipse(px(WP.startX), py(WP.startY + 7), pl(6), pl(1.6), 0, 0, TAU); ctx.stroke(); ctx.restore();
+      }
+      const items = WK.near(xa - 20, xb + 20);
+      for (const p of items.planets) A.drawPlanet(ctx, px(p.x), py(p.y), pl(p.r), p.kind, T);
+      items.comets.forEach((c) => A.drawComet(ctx, px(c.x), py(c.y), pl(c.r), T, this.squash[c.id] || 0, c.x * 0.1));
+      for (const t of items.treats) {
+        if (this.eaten.has(t.id)) continue;
+        const bob = Math.sin(T * 2 + t.x) * 0.8;
+        A.drawTreat(ctx, t.type, px(t.x), py(t.y + bob), pl(3), t.type === 'meatball' ? T : Math.sin(T + t.y) * 0.2);
+      }
+      // flags where each dog stopped
+      this.shots.forEach((s, k) => {
+        const last = k === this.shots.length - 1 && !this.cur;
+        if (last) return;
+        ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = pl(0.4);
+        ctx.beginPath(); ctx.moveTo(px(s.x), py(s.y)); ctx.lineTo(px(s.x), py(s.y - 8)); ctx.stroke(); ctx.restore();
+        drawFaceBadge(s.id, px(s.x), py(s.y - 10), pl(2.4), dogs[s.id].color);
+        ctx.save(); ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.max(10, pl(2.4))}px "Baloo 2", system-ui, sans-serif`; ctx.textAlign = 'center';
+        ctx.fillText(`${s.gain} m`, px(s.x), py(s.y - 13.5)); ctx.restore();
+      });
+      // the dog that just stopped stays put until the next one is picked
+      if (!this.cur && this.shots.length) drawDogAt(dogs[this.shots[this.shots.length - 1].id], 5);
+      if (this.cur) {
+        const d = dogs[this.cur];
+        if (this.aim && this.state === 'aim') {
+          const a = this.aim, dd = Math.hypot(a.px, a.py), c = Math.min(dd, WP.maxPull);
+          if (dd > 0.5) {
+            const ux = a.px / dd, uy = a.py / dd;
+            ctx.save(); ctx.strokeStyle = d.color; ctx.lineWidth = pl(1.1); ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(px(d.x), py(d.y)); ctx.lineTo(px(d.x + ux * c * 0.6), py(d.y + uy * c * 0.6)); ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px(d.x + ux * c * 0.6), py(d.y + uy * c * 0.6), pl(1.4), 0, TAU); ctx.fill();
+            ctx.restore();
+            if (dd >= WP.minPull) {
+              const st = WK.STYLE[this.cur], v = WK.launchVelocity(a.px, a.py, st);
+              const b = { x: d.x, y: d.y, vx: v.vx, vy: v.vy, t: 0 }, n = Math.round(1.1 / WP.dt);
+              ctx.save(); ctx.fillStyle = '#fff';
+              for (let i = 0; i < n; i++) {
+                const ev = WK.step(b, st, WK.near(b.x - 70, b.x + 70));
+                if (i % 7 === 0) { ctx.globalAlpha = 0.95 * (1 - i / n); ctx.beginPath(); ctx.arc(px(b.x), py(b.y), pl(0.7), 0, TAU); ctx.fill(); }
+                if (ev && ev.type !== 'comet' && ev.type !== 'wall') break;
+              }
+              ctx.restore();
+            }
+          }
+        }
+        drawDogAt(d, 5, { active: this.state === 'aim', noBob: this.state === 'fly' });
+      }
+      drawParts();
+      drawBubbles(5);
+      view.ox = ox0;
+    },
+  };
+
   // ---------- Crew picker (after finishing the game) ----------
   function renderCrew() {
     const c = prog.crew || DEFAULT_CREW;
@@ -1286,9 +1537,9 @@
   const tap = (el, fn) => el.addEventListener('click', (e) => { SND.init(); fn(e); });
   const mapForLevel = () => setScene(MapScene, { page: LEVEL && LEVEL.i >= FIRST_GALAXY ? 1 : 0 });
   tap($('btnPlay'), () => { SND.bleep(4); setScene(MapScene); });
-  tap(ui.btnMap, () => { SND.boop(); if (scene === MapScene) setScene(TitleScene); else mapForLevel(); });
+  tap(ui.btnMap, () => { SND.boop(); if (scene === MapScene) setScene(TitleScene); else if (scene === WalkiesScene) setScene(MapScene, { page: 1 }); else mapForLevel(); });
   tap(ui.btnMute, () => setMuted(!prog.muted));
-  for (const id of ['alfie', 'junie', 'zeke', 'sebbie']) tap(BTN[id], () => { if (active !== id) setActive(id); else SND.woof(id); });
+  for (const id of ['alfie', 'junie', 'zeke', 'sebbie']) tap(BTN[id], () => { if (scene === WalkiesScene) WalkiesScene.pick(id); else if (active !== id) setActive(id); else SND.woof(id); });
   tap(ui.btnHint, () => { if (LEVEL && LEVEL.state === 'play') { SND.sparkle(); LEVEL.puzzle.hint(); } });
   tap(ui.btnReset, () => { if (LEVEL && LEVEL.puzzle.reset) LEVEL.puzzle.reset(); });
   tap($('btnNext'), () => { const n = LEVEL.i + 1; if (n < LEVELS.length) startLevel(n); else mapForLevel(); });
@@ -1299,6 +1550,9 @@
   tap($('btnSecret'), () => startLevel(LONDON));
   tap($('btnSebMap'), () => setScene(MapScene, { page: 1 }));
   tap($('btnSebCrew'), () => { setScene(MapScene, { page: 1 }); openCrew(); });
+  tap($('btnSebWalk'), () => { prog.sawWalk = true; saveProg(); setScene(WalkiesScene); });
+  tap($('btnWalkMap'), () => setScene(MapScene, { page: 1 }));
+  tap($('btnWalkAgain'), () => { SND.bleep(6); setScene(WalkiesScene); });
   tap(ui.btnCrew, () => openCrew());
   tap($('btnCrewDone'), () => { ui.crew.classList.add('hidden'); SND.sparkle(); setScene(MapScene, { page: MapScene.page }); });
   document.querySelectorAll('#crewPanel .slot').forEach((el) => tap(el, () => cycleCrew(el.dataset.slot)));
@@ -1330,7 +1584,7 @@
   }
 
   // debug/testing hook
-  window.DOG_ORBIT = { startLevel, setScene, scenes: { TitleScene, MapScene, LevelScene, EndScene, PackEndScene, SebbieScene }, get level() { return LEVEL; }, prog: () => prog, dogs, view };
+  window.DOG_ORBIT = { startLevel, setScene, scenes: { TitleScene, MapScene, LevelScene, EndScene, PackEndScene, SebbieScene, WalkiesScene }, get level() { return LEVEL; }, prog: () => prog, dogs, view };
 
   resize();
   makeIcons();

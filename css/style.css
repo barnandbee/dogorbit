@@ -205,3 +205,48 @@ button.big:active { transform: translateY(4px); box-shadow: 0 2px 0 #b45d12, 0 6
   .slot .nm { font-size: 16px; }
   #crewBench { margin: 4px 0 6px; }
 }
+
+/* Space Walkies */
+#dogbar.walk { justify-content: center; gap: 8px; }
+#dogbar.walk .mid { display: none; }
+#dogbar.walk .dogbtn { width: clamp(72px, 22vw, 130px); }
+#dogbar.walk .dogbtn.used { opacity: 0.45; filter: grayscale(0.6); }
+#dogbar.walk .dogbtn.used .nm { color: #ffe066; }
+.walkDist { font-size: clamp(44px, 12vw, 64px); font-weight: 800; color: #8ff3ff; line-height: 1.05; margin-top: 6px; }
+#walkBest { margin: 2px 0 10px; font-weight: 800; color: #ffe066; }
+.walkDogs { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.walkDogs span { display: flex; flex-direction: column; align-items: center; width: 62px; box-sizing: border-box; padding: 6px 2px; border: 3px solid #fff; border-radius: 18px; background: rgba(255,255,255,0.06); }
+.walkDogs img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: #2a2160; }
+.walkDogs b { font-size: 14px; }
+.walkDogs i { font-style: normal; font-size: 14px; color: #ffe066; font-weight: 800; }
+#walkTreats { margin: 10px 0 14px; }
+@media (max-height: 500px) {
+  .walkDist { font-size: 38px; }
+  .walkDogs img { width: 32px; height: 32px; }
+  #walkTreats { margin: 4px 0 8px; }
+}
+/* Space Walkies on short landscape screens: two dogs in each bottom corner */
+#dogbar.walk.side .dogbtn { width: 120px; }
+#dogbar.walk.side #btnAlfie { left: 14px; bottom: calc(116px + env(safe-area-inset-bottom)); }
+#dogbar.walk.side #btnJunie { left: 14px; }
+#dogbar.walk.side #btnZeke { right: 14px; bottom: calc(116px + env(safe-area-inset-bottom)); }
+#dogbar.walk.side #btnSebbie { right: 14px; }
+@media (max-height: 500px) {
+  #dogbar.walk.side .dogbtn { width: 104px; }
+  #dogbar.walk.side #btnAlfie, #dogbar.walk.side #btnZeke { bottom: calc(94px + env(safe-area-inset-bottom)); }
+}
+@media (max-height: 500px) {
+  #walkPanel .panel { padding: 10px 20px 12px; }
+  #walkPanel h2 { font-size: 28px; }
+  #walkPanel .walkDist { font-size: 32px; margin-top: 0; }
+  #walkBest { margin: 0 0 6px; }
+  .walkDogs span { padding: 3px 2px; }
+  #walkPanel button.big { padding-top: 8px; padding-bottom: 8px; font-size: 22px; }
+}
+@media (max-height: 500px) {
+  .panel.end { padding: 12px 22px 14px; }
+  .panel.end h2 { font-size: 30px; }
+  .panel.end p { font-size: 16px; margin: 4px 0 10px; }
+  .panel.end .row { gap: 10px; }
+  .panel.end button.big { padding-top: 8px; padding-bottom: 8px; font-size: 22px; }
+}

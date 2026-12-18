@@ -6,6 +6,8 @@ Then Zeke joins the crew. Zeke's Galaxy has 6 more levels for all three dogs, wi
 
 Finish Zeke's Galaxy and a secret level opens: a three-stop London tour (Big Ben, the London Eye and Tower Bridge) with crumpets to collect. Complete it and Sebbie arrives from London on the Tube.
 
+Once Sebbie has joined, one last secret appears: **Space Walkies**. Each of the four dogs gets one launch, and each launch starts where the last dog stopped. Fly round planets on the gravity bend, bounce off the bouncy comets, and grab treats on the way. A dog stops when it lands on a planet or runs out of puff. The course goes on forever but is the same every time, so you can learn it and beat your best distance. Each dog flies in its own way: Alfie is the all-rounder, Junie is light and bends round planets more, Zeke is heavy with lots of power, and Sebbie gets extra bounce off comets.
+
 After the whole game is finished, the **🐾 Crew** button on the map lets you choose which dogs fly. There are three spots: the **+** booper, the **×** booper and the big-square booper. Any dog can fill any spot and brings its own colour with it (Alfie gold, Junie blue, Zeke red, Sebbie purple). The crew you pick is used on every level until you change it.
 
 **Play:** https://barnandbee.github.io/dogorbit/
@@ -28,6 +30,7 @@ The bone button gives a hint on every level. Progress, treat counts and the mute
 
 - `index.html`: the page
 - `css/style.css`: layout and buttons
+- `js/walkies.js`: the Space Walkies course and physics
 - `js/levels.js`: the 19 levels (12 for Alfie and Junie, 6 three-dog levels, and the secret London tour) and the slingshot physics
 - `js/art.js`: drawing the dogs, treats, planets, stars, the London skyline and the Tube train
 - `js/audio.js`: synthesised bleeps, barks and music (no sound files)

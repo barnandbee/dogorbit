@@ -109,10 +109,25 @@
   <section id="sebbiePanel" class="screen hidden">
     <div class="panel end">
       <h2>Sebbie joined! 🎉</h2>
-      <p>Sebbie came all the way from London on the Tube. Tap <b>🐾 Crew</b> on the map to choose who flies on every level.</p>
+      <p>Sebbie came all the way from London on the Tube. Tap <b>🐾 Crew</b> on the map to choose who flies on every level. And one last secret has appeared: <b>Space Walkies</b>!</p>
       <div class="row">
         <button id="btnSebMap" class="mid-btn">Map</button>
-        <button id="btnSebCrew" class="big">Choose crew ➜</button>
+        <button id="btnSebCrew" class="mid-btn">Choose crew</button>
+        <button id="btnSebWalk" class="big">Space Walkies ➜</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="walkPanel" class="screen hidden">
+    <div class="panel end">
+      <h2>Walkies done! 🐾</h2>
+      <div id="walkDist" class="walkDist">0 m</div>
+      <p id="walkBest" class="small"></p>
+      <div id="walkDogs" class="walkDogs"></div>
+      <p id="walkTreats" class="small"></p>
+      <div class="row">
+        <button id="btnWalkMap" class="mid-btn">Map</button>
+        <button id="btnWalkAgain" class="big">Walk again</button>
       </div>
     </div>
   </section>
@@ -134,6 +149,7 @@
   <noscript><p style="color:#fff;text-align:center;margin-top:40vh">Dog Orbit needs JavaScript turned on.</p></noscript>
 
   <script src="js/levels.js"></script>
+  <script src="js/walkies.js"></script>
   <script src="js/art.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/game.js"></script>

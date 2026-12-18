@@ -269,6 +269,40 @@
     ctx.restore();
   }
 
+  // A bouncy comet: a jelly-like ball with a sparkly tail. squash (0..1) wobbles it after a bounce.
+  function drawComet(ctx, x, y, r, t, squash = 0, seed = 0) {
+    ctx.save();
+    const ang = Math.PI * 0.85 + Math.sin(t * 0.7 + seed) * 0.12;
+    const tx = Math.cos(ang), ty = Math.sin(ang);
+    const tail = ctx.createLinearGradient(x, y, x + tx * r * 6, y + ty * r * 6);
+    tail.addColorStop(0, 'rgba(120,240,255,0.75)'); tail.addColorStop(1, 'rgba(255,120,220,0)');
+    ctx.fillStyle = tail;
+    ctx.beginPath();
+    ctx.moveTo(x - ty * r * 0.9, y + tx * r * 0.9);
+    ctx.quadraticCurveTo(x + tx * r * 3 - ty * r * 1.4, y + ty * r * 3 + tx * r * 1.4, x + tx * r * 6.5, y + ty * r * 6.5);
+    ctx.quadraticCurveTo(x + tx * r * 3 + ty * r * 1.4, y + ty * r * 3 - tx * r * 1.4, x + ty * r * 0.9, y - tx * r * 0.9);
+    ctx.closePath(); ctx.fill();
+    for (let i = 0; i < 5; i++) {
+      const f = ((t * 0.9 + i / 5 + seed) % 1);
+      ctx.globalAlpha = 1 - f;
+      ctx.fillStyle = i % 2 ? '#fff' : '#ffd1f4';
+      ctx.beginPath(); ctx.arc(x + tx * r * (1.5 + f * 5) + Math.sin(i * 7 + seed) * r * 0.6, y + ty * r * (1.5 + f * 5) + Math.cos(i * 5) * r * 0.6, r * 0.14, 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    glow(ctx, x, y, r * 2.6, 'rgba(120,240,255,0.45)');
+    const wob = squash * Math.sin(t * 30);
+    ctx.translate(x, y); ctx.scale(1 + wob * 0.25, 1 - wob * 0.25);
+    const g = ctx.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.1, 0, 0, r);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#8ff3ff'); g.addColorStop(0.8, '#36b8f0'); g.addColorStop(1, '#ff6fd0');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = r * 0.14;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.62, -2.4, -1.2); ctx.stroke();
+    // springy ring so it reads as "bouncy"
+    ctx.strokeStyle = 'rgba(255,111,208,0.9)'; ctx.lineWidth = r * 0.16; ctx.setLineDash([r * 0.35, r * 0.25]);
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.25, t * 2, t * 2 + TAU); ctx.stroke();
+    ctx.restore();
+  }
+
   function drawRock(ctx, x, y, r, seed) {
     ctx.save();
     ctx.fillStyle = '#7d7891'; ctx.strokeStyle = '#4b4760'; ctx.lineWidth = r * 0.12;
@@ -570,5 +604,5 @@
     ctx.restore();
   }
 
-  root.ART = { COLORS, imgs, loadImages, starPath, roundStar, glow, drawBackground, drawCheese, drawBall, drawMeatball, drawCrumpet, drawLondon, drawTube, drawTreat, drawPlanet, drawRock, drawWormhole, drawDog, drawBubble, roundRect, TAU };
+  root.ART = { COLORS, imgs, loadImages, starPath, roundStar, glow, drawBackground, drawCheese, drawBall, drawMeatball, drawCrumpet, drawLondon, drawTube, drawComet, drawTreat, drawPlanet, drawRock, drawWormhole, drawDog, drawBubble, roundRect, TAU };
 })(window);
