@@ -1,6 +1,7 @@
 // Dog Orbit — level data and slingshot physics.
 // World coordinates run 0..100 across the square play area (y grows downward).
-// Star owners: 'a' = Alfie (gold), 'j' = Junie (blue).
+// Star owners: 'a' = Alfie (gold), 'j' = Junie (blue), 'z' = Zeke (red).
+// Levels with `dogs: ['a','j','z']` are Zeke's three-dog levels, unlocked after level 12.
 
 (function (root) {
   const LEVELS = [
@@ -103,7 +104,7 @@
       treats: [{ x: 88, y: 10, owner: 'a', type: 'cheese' }, { x: 12, y: 10, owner: 'j', type: 'ball' }],
     },
     {
-      type: 'constellation', name: 'Best Friends', treat: 'cheese', final: true,
+      type: 'constellation', name: 'Best Friends', treat: 'cheese', final: true, ending: 'cone',
       intro: 'One last constellation. Draw a big heart for Alfie and Junie!',
       strokes: [
         {
@@ -112,6 +113,55 @@
             [50, 80, 'j'], [34, 66, 'j'], [18, 50, 'a'], [16, 34, 'a'], [26, 24, 'j'], [40, 26, 'j'],
           ],
         },
+      ],
+    },
+    // ---------------- Zeke's Galaxy: three-dog levels ----------------
+    {
+      type: 'constellation', name: 'Zeke\'s Rocket', treat: 'meatball', dogs: ['a', 'j', 'z'],
+      intro: 'Zeke is here! Red stars are Zeke\'s. Build a rocket with all three dogs.',
+      strokes: [
+        { closed: true, pts: [[50, 14, 'z'], [61, 30, 'z'], [61, 58, 'a'], [72, 74, 'a'], [58, 68, 'j'], [42, 68, 'j'], [28, 74, 'a'], [39, 58, 'a'], [39, 30, 'z']] },
+        { closed: false, pts: [[50, 42, 'j']] },
+      ],
+    },
+    {
+      type: 'sling', name: 'Meatball Moon', preview: 2.0, dogs: ['a', 'j', 'z'],
+      intro: 'Three treats, three dogs! Zeke wants the meteor meatball at the top.',
+      starts: { a: [12, 90], j: [88, 90], z: [50, 90] },
+      planets: [{ x: 50, y: 52, r: 11, m: 17000, kind: 'meatball' }],
+      rocks: [],
+      treats: [{ x: 84, y: 14, owner: 'a', type: 'cheese' }, { x: 16, y: 14, owner: 'j', type: 'ball' }, { x: 50, y: 12, owner: 'z', type: 'meatball' }],
+    },
+    {
+      type: 'lights', name: 'Wake the Pack', n: 4, treat: 'meatball', dogs: ['a', 'j', 'z'],
+      intro: 'Zeke is a big dog, so he boops a big square! Use all three dogs to wake every star.',
+      scramble: [[5, 'z'], [3, 'a'], [14, 'j']],
+    },
+    {
+      type: 'constellation', name: 'Space Kennel', treat: 'meatball', dogs: ['a', 'j', 'z'],
+      intro: 'Draw a kennel for the pack, then its door.',
+      strokes: [
+        { closed: true, pts: [[50, 16, 'z'], [84, 44, 'z'], [72, 44, 'j'], [72, 78, 'j'], [28, 78, 'a'], [28, 44, 'a'], [16, 44, 'z']] },
+        { closed: false, pts: [[42, 76, 'z'], [42, 58, 'z'], [58, 58, 'j'], [58, 76, 'j']] },
+      ],
+    },
+    {
+      type: 'sling', name: 'Triple Trouble', preview: 1.3, dogs: ['a', 'j', 'z'],
+      intro: 'Three planets and some space rocks. Take turns!',
+      starts: { a: [10, 90], j: [90, 90], z: [50, 90] },
+      planets: [
+        { x: 30, y: 30, r: 8, m: 12000, kind: 'purple' },
+        { x: 70, y: 30, r: 8, m: 12000, kind: 'cheese' },
+        { x: 50, y: 58, r: 9, m: 14000, kind: 'meatball' },
+      ],
+      rocks: [{ x: 20, y: 62, r: 4 }, { x: 80, y: 62, r: 4 }],
+      treats: [{ x: 88, y: 48, owner: 'a', type: 'cheese' }, { x: 12, y: 48, owner: 'j', type: 'ball' }, { x: 50, y: 10, owner: 'z', type: 'meatball' }],
+    },
+    {
+      type: 'constellation', name: 'Pack Star', treat: 'meatball', dogs: ['a', 'j', 'z'], final: true, ending: 'pack',
+      intro: 'The last one! Draw a giant star together to reach the Meatball Nebula.',
+      strokes: [
+        { closed: true, pts: [[50, 14, 'a'], [58, 37, 'j'], [82, 37, 'z'], [63, 52, 'a'], [70, 76, 'j'], [50, 62, 'z'], [30, 76, 'a'], [37, 52, 'j'], [18, 37, 'z'], [42, 37, 'a']] },
       ],
     },
   ];

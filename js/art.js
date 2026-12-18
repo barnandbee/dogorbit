@@ -4,7 +4,11 @@
   const COLORS = {
     a: '#ffc23d', aDeep: '#e8970c',
     j: '#5fd3ff', jDeep: '#1c8fd6',
+    z: '#ff6b4a', zDeep: '#c43d22',
   };
+  // per-dog face placement inside the helmet: image height and vertical offset (head radii)
+  const FACE = { alfie: [2.15, 0.02], junie: [2.25, 0.08], zeke: [2.2, 0.08] };
+  const PAW = { alfie: '#b9ab9f', junie: '#3a3a44', zeke: '#c98a4a' };
 
   const imgs = {};
   function loadImages(list, done) {
@@ -140,8 +144,46 @@
     ctx.restore();
   }
 
+  function drawMeatball(ctx, x, y, r, rot = 0, trail = true) {
+    // A sizzling meteor meatball with a fiery tail
+    ctx.save();
+    ctx.translate(x, y);
+    glow(ctx, 0, 0, r * 2.3, 'rgba(255,120,40,0.45)');
+    if (trail) {
+      ctx.save(); ctx.rotate(-0.7);
+      const g = ctx.createLinearGradient(0, 0, -r * 3.2, 0);
+      g.addColorStop(0, 'rgba(255,230,120,0.9)'); g.addColorStop(0.4, 'rgba(255,120,30,0.7)'); g.addColorStop(1, 'rgba(255,40,0,0)');
+      ctx.fillStyle = g;
+      const wob = Math.sin(rot * 9) * r * 0.08;
+      ctx.beginPath(); ctx.moveTo(0, -r * 0.9); ctx.quadraticCurveTo(-r * 1.8, -r * 0.6 + wob, -r * 3.2, 0); ctx.quadraticCurveTo(-r * 1.8, r * 0.6 - wob, 0, r * 0.9); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    ctx.rotate(rot);
+    const g = ctx.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.1, 0, 0, r);
+    g.addColorStop(0, '#c9773f'); g.addColorStop(0.6, '#8a4520'); g.addColorStop(1, '#5a2810');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * TAU, rr = r * (0.94 + 0.06 * Math.sin(i * 2.7));
+      i ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(70,30,10,0.55)';
+    for (const [a, d, s] of [[0.3, 0.45, 0.16], [2.1, 0.55, 0.13], [3.6, 0.35, 0.15], [5.0, 0.6, 0.11], [1.2, 0.15, 0.1]]) {
+      ctx.beginPath(); ctx.arc(Math.cos(a) * d * r, Math.sin(a) * d * r, s * r, 0, TAU); ctx.fill();
+    }
+    ctx.fillStyle = '#5bbf4a';
+    for (const [a, d] of [[0.9, 0.5], [2.8, 0.6], [4.4, 0.4], [5.7, 0.3]]) {
+      ctx.fillRect(Math.cos(a) * d * r, Math.sin(a) * d * r, r * 0.12, r * 0.07);
+    }
+    ctx.fillStyle = 'rgba(255,220,180,0.55)';
+    ctx.beginPath(); ctx.ellipse(-r * 0.35, -r * 0.4, r * 0.25, r * 0.13, -0.6, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
   function drawTreat(ctx, type, x, y, size, rot) {
-    if (type === 'cheese') drawCheese(ctx, x, y, size, rot);
+    if (type === 'meatball') drawMeatball(ctx, x, y, size * 0.8, rot);
+    else if (type === 'cheese') drawCheese(ctx, x, y, size, rot);
     else drawBall(ctx, x, y, size * 0.85, rot);
   }
 
@@ -149,6 +191,11 @@
   function drawPlanet(ctx, x, y, r, kind, t) {
     ctx.save();
     glow(ctx, x, y, r * 1.8, kind === 'purple' ? 'rgba(190,120,255,0.35)' : kind === 'cheese' ? 'rgba(255,210,80,0.3)' : 'rgba(200,255,80,0.3)');
+    if (kind === 'meatball') {
+      drawMeatball(ctx, x, y, r, t * 0.1, false);
+      ctx.restore();
+      return;
+    }
     if (kind === 'tennis') {
       ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = r * 0.12;
       ctx.beginPath(); ctx.ellipse(x, y, r * 1.8, r * 0.5, -0.3, Math.PI, TAU); ctx.stroke();
@@ -223,10 +270,10 @@
     ctx.scale(sc, sc);
 
     if (opt.active) {
-      glow(ctx, 0, r * 0.6, r * 3.1, dog.id === 'alfie' ? 'rgba(255,194,61,0.55)' : 'rgba(95,211,255,0.55)');
+      glow(ctx, 0, r * 0.6, r * 3.1, { alfie: 'rgba(255,194,61,0.55)', junie: 'rgba(95,211,255,0.55)', zeke: 'rgba(255,107,74,0.55)' }[dog.id]);
     }
 
-    const furPaw = dog.id === 'alfie' ? '#b9ab9f' : '#3a3a44';
+    const furPaw = PAW[dog.id] || '#888';
     const suit = '#f4f6fb', suitLine = '#9aa3b8';
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
@@ -302,10 +349,11 @@
     ctx.beginPath(); ctx.arc(0, 0, r * 1.06, 0, TAU); ctx.clip();
     ctx.fillStyle = 'rgba(150,200,255,0.18)'; ctx.fillRect(-r * 1.1, -r * 1.1, r * 2.2, r * 2.2);
     if (im && im.complete && im.naturalWidth) {
-      const h = r * (dog.id === 'alfie' ? 2.15 : 2.25);
+      const fc = FACE[dog.id] || [2.2, 0];
+      const h = r * fc[0];
       const w = h * (im.naturalWidth / im.naturalHeight);
       const bob = opt.chomp ? Math.sin(t * 30) * r * 0.05 : 0;
-      ctx.drawImage(im, -w / 2, -h / 2 + r * (dog.id === 'alfie' ? 0.02 : 0.08) + bob, w, h);
+      ctx.drawImage(im, -w / 2, -h / 2 + r * fc[1] + bob, w, h);
     }
     ctx.restore();
     // helmet glass
@@ -413,5 +461,5 @@
     ctx.restore();
   }
 
-  root.ART = { COLORS, imgs, loadImages, starPath, roundStar, glow, drawBackground, drawCheese, drawBall, drawTreat, drawPlanet, drawRock, drawWormhole, drawDog, drawBubble, roundRect, TAU };
+  root.ART = { COLORS, imgs, loadImages, starPath, roundStar, glow, drawBackground, drawCheese, drawBall, drawMeatball, drawTreat, drawPlanet, drawRock, drawWormhole, drawDog, drawBubble, roundRect, TAU };
 })(window);

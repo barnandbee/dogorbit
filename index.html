@@ -22,7 +22,7 @@
   <header id="topbar" class="hidden">
     <button id="btnMap" class="icon" aria-label="Galaxy map">🗺️</button>
     <div id="lvlName"></div>
-    <div id="treats" aria-label="Treats collected"><span><img class="ti" data-t="cheese" alt="Moon cheese"> <b id="cntCheese">0</b></span><span><img class="ti" data-t="ball" alt="Tennis balls"> <b id="cntBall">0</b></span></div>
+    <div id="treats" aria-label="Treats collected"><span><img class="ti" data-t="cheese" alt="Moon cheese"> <b id="cntCheese">0</b></span><span><img class="ti" data-t="ball" alt="Tennis balls"> <b id="cntBall">0</b></span><span id="meatCount" class="hidden"><img class="ti" data-t="meatball" alt="Meteor meatballs"> <b id="cntMeat">0</b></span></div>
     <button id="btnMute" class="icon" aria-label="Sound on">🔊</button>
   </header>
 
@@ -41,9 +41,15 @@
       <span class="nm">Junie</span>
       <span class="pat">×</span>
     </button>
+    <button class="dogbtn zeke hidden" id="btnZeke" aria-label="Fly as Zeke">
+      <span class="face"><img src="assets/zeke.png" alt=""></span>
+      <span class="nm">Zeke</span>
+      <span class="pat">⊞</span>
+    </button>
   </footer>
 
   <div id="mapFoot" class="hidden">
+    <button id="btnGalaxy" class="galaxy hidden">Zeke's Galaxy ➜</button>
     <button id="btnRestart" class="small">Start over</button>
   </div>
 
@@ -52,7 +58,7 @@
   <section id="title" class="screen hidden">
     <div class="titleTop">
       <h1>Dog Orbit</h1>
-      <p class="tag">Alfie &amp; Junie's space treat adventure</p>
+      <p class="tag" id="tagline">Alfie &amp; Junie's space treat adventure</p>
     </div>
     <div class="titleBottom">
       <button id="btnPlay" class="big">Play</button>
@@ -75,10 +81,21 @@
   <section id="endPanel" class="screen hidden">
     <div class="panel end">
       <h2>Cone off! 🎉</h2>
-      <p>Alfie is all better. Now he and Junie can zoom anywhere in the galaxy, with a lifetime supply of moon cheese and planet tennis balls.</p>
+      <p>Alfie is all better. Now he and Junie can zoom anywhere in the galaxy. And look, someone new wants to join the crew...</p>
       <div class="row">
         <button id="btnEndMap" class="mid-btn">Map</button>
-        <button id="btnEndAgain" class="big">Fly again</button>
+        <button id="btnMeetZeke" class="big">Meet Zeke ➜</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="packPanel" class="screen hidden">
+    <div class="panel end">
+      <h2>The pack is complete! 🎉</h2>
+      <p>Alfie, Junie and Zeke ate the biggest meteor meatball in the universe. Best. Day. Ever.</p>
+      <div class="row">
+        <button id="btnPackMap" class="mid-btn">Map</button>
+        <button id="btnPackAgain" class="big">Fly again</button>
       </div>
     </div>
   </section>
