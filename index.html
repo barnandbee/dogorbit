@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0a2a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Dog Orbit: Alfie and Junie, dog astronauts, solve star puzzles across the galaxy to reach space treats.">
+  <title>Dog Orbit</title>
+  <link rel="icon" href="assets/alfie.png">
+  <link rel="apple-touch-icon" href="assets/alfie.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Dog Orbit game"></canvas>
+
+  <header id="topbar" class="hidden">
+    <button id="btnMap" class="icon" aria-label="Galaxy map">🗺️</button>
+    <div id="lvlName"></div>
+    <div id="treats" aria-label="Treats collected"><span><img class="ti" data-t="cheese" alt="Moon cheese"> <b id="cntCheese">0</b></span><span><img class="ti" data-t="ball" alt="Tennis balls"> <b id="cntBall">0</b></span></div>
+    <button id="btnMute" class="icon" aria-label="Sound on">🔊</button>
+  </header>
+
+  <footer id="dogbar" class="hidden">
+    <button class="dogbtn alfie" id="btnAlfie" aria-label="Fly as Alfie">
+      <span class="face"><img src="assets/alfie.png" alt=""></span>
+      <span class="nm">Alfie</span>
+      <span class="pat">+</span>
+    </button>
+    <div class="mid">
+      <button id="btnHint" class="round" aria-label="Hint"><span>🦴</span><small>Hint</small></button>
+      <button id="btnReset" class="round" aria-label="Reset puzzle"><span>↺</span><small>Reset</small></button>
+    </div>
+    <button class="dogbtn junie" id="btnJunie" aria-label="Fly as Junie">
+      <span class="face"><img src="assets/junie.png" alt=""></span>
+      <span class="nm">Junie</span>
+      <span class="pat">×</span>
+    </button>
+  </footer>
+
+  <div id="mapFoot" class="hidden">
+    <button id="btnRestart" class="small">Start over</button>
+  </div>
+
+  <div id="toast" role="status"></div>
+
+  <section id="title" class="screen hidden">
+    <div class="titleTop">
+      <h1>Dog Orbit</h1>
+      <p class="tag">Alfie &amp; Junie's space treat adventure</p>
+    </div>
+    <div class="titleBottom">
+      <button id="btnPlay" class="big">Play</button>
+      <p id="titleStats" class="small"></p>
+    </div>
+  </section>
+
+  <section id="win" class="screen hidden">
+    <div class="panel">
+      <h2 id="winTitle">Yum!</h2>
+      <div id="winTreat" class="bigTreat"></div>
+      <p id="winText"></p>
+      <div class="row">
+        <button id="btnWinMap" class="mid-btn">Map</button>
+        <button id="btnNext" class="big">Next ➜</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="endPanel" class="screen hidden">
+    <div class="panel end">
+      <h2>Cone off! 🎉</h2>
+      <p>Alfie is all better. Now he and Junie can zoom anywhere in the galaxy, with a lifetime supply of moon cheese and planet tennis balls.</p>
+      <div class="row">
+        <button id="btnEndMap" class="mid-btn">Map</button>
+        <button id="btnEndAgain" class="big">Fly again</button>
+      </div>
+    </div>
+  </section>
+
+  <noscript><p style="color:#fff;text-align:center;margin-top:40vh">Dog Orbit needs JavaScript turned on.</p></noscript>
+
+  <script src="js/levels.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
