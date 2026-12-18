@@ -292,20 +292,7 @@
       const cp = dog.conePop; // {x,y,rot,scale} offset when popping
       ctx.save();
       if (cp) { ctx.translate(cp.x * r, cp.y * r); ctx.rotate(cp.rot); ctx.scale(cp.s, cp.s); ctx.globalAlpha = cp.a; }
-      const cr = r * 1.85;
-      const cg = ctx.createRadialGradient(0, r * 0.15, r * 0.8, 0, r * 0.15, cr);
-      cg.addColorStop(0, 'rgba(255,255,255,0.35)'); cg.addColorStop(0.85, 'rgba(236,242,250,0.55)'); cg.addColorStop(1, 'rgba(255,255,255,0.8)');
-      ctx.fillStyle = cg;
-      ctx.beginPath(); ctx.arc(0, r * 0.15, cr, 0, TAU); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = r * 0.07; ctx.stroke();
-      ctx.strokeStyle = 'rgba(200,210,225,0.35)'; ctx.lineWidth = r * 0.03;
-      for (const k of [0.62, 0.75, 0.88]) { ctx.beginPath(); ctx.arc(0, r * 0.15, cr * k, 0, TAU); ctx.stroke(); }
-      // the little label
-      ctx.save(); ctx.translate(r * 0.55, r * 1.45); ctx.rotate(-0.12);
-      ctx.fillStyle = '#fff'; ctx.fillRect(-r * 0.32, -r * 0.18, r * 0.64, r * 0.36);
-      ctx.fillStyle = '#3a6ea5'; ctx.fillRect(r * 0.1, -r * 0.18, r * 0.22, r * 0.36);
-      ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.arc(-r * 0.2, -r * 0.06, r * 0.05, 0, TAU); ctx.fill();
-      ctx.restore();
+      drawCone(ctx, r);
       ctx.restore();
     }
 
@@ -331,6 +318,73 @@
     ctx.beginPath(); ctx.arc(0, 0, r * 0.92, Math.PI * 1.1, Math.PI * 1.45); ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,0.8)';
     ctx.beginPath(); ctx.arc(r * 0.55, -r * 0.62, r * 0.07, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  // Alfie's cone: a translucent truncated cone, collar at the neck, wide rim facing out.
+  // rim and collar ellipses [cx, cy, rx, ry], in head-radius units.
+  // Seen from a little below, so the tapering outer wall shows under the rim.
+  const CONE = { rim: [0, -0.5, 2.0, 1.22], neck: [0, 1.02, 0.72, 0.22] };
+  function ellPts(e, r, n, off = 0) {
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const a = off + (i / n) * TAU;
+      out.push([(e[0] + Math.cos(a) * e[2]) * r, (e[1] + Math.sin(a) * e[3]) * r]);
+    }
+    return out;
+  }
+  function hull(pts) {
+    pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], up = [];
+    for (const p of pts) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (up.length >= 2 && cross(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+    return lo.slice(0, -1).concat(up.slice(0, -1));
+  }
+  function ellPath(ctx, e, r) { ctx.beginPath(); ctx.ellipse(e[0] * r, e[1] * r, e[2] * r, e[3] * r, 0, 0, TAU); }
+  function drawCone(ctx, r) {
+    const rim = CONE.rim, neck = CONE.neck;
+    // outer wall (convex hull of rim + collar)
+    const h = hull(ellPts(rim, r, 48).concat(ellPts(neck, r, 24)));
+    ctx.beginPath(); h.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
+    const wg = ctx.createLinearGradient(-rim[2] * r, 0, rim[2] * r, 0);
+    wg.addColorStop(0, 'rgba(165,180,205,0.85)'); wg.addColorStop(0.35, 'rgba(235,242,250,0.7)'); wg.addColorStop(0.6, 'rgba(250,252,255,0.62)'); wg.addColorStop(1, 'rgba(150,165,195,0.85)');
+    ctx.fillStyle = wg; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = r * 0.05; ctx.stroke();
+    // inside of the cone, seen through the rim: darker towards the neck
+    ellPath(ctx, rim, r);
+    const ig = ctx.createRadialGradient(neck[0] * r, neck[1] * r * 0.6, r * 0.6, rim[0] * r, rim[1] * r, Math.max(rim[2], rim[3]) * r);
+    ig.addColorStop(0, 'rgba(120,135,165,0.55)'); ig.addColorStop(0.7, 'rgba(215,225,240,0.45)'); ig.addColorStop(1, 'rgba(250,252,255,0.6)');
+    ctx.fillStyle = ig; ctx.fill();
+    // ribs running from collar to rim
+    ctx.save();
+    ctx.beginPath(); h.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.clip();
+    const N = 16, rp = ellPts(rim, r, N, 0.1), np = ellPts(neck, r, N, 0.1);
+    for (let i = 0; i < N; i++) {
+      ctx.strokeStyle = i % 2 ? 'rgba(255,255,255,0.45)' : 'rgba(120,135,165,0.35)';
+      ctx.lineWidth = r * (i % 2 ? 0.05 : 0.035);
+      ctx.beginPath(); ctx.moveTo(np[i][0], np[i][1]); ctx.lineTo(rp[i][0], rp[i][1]); ctx.stroke();
+    }
+    ctx.restore();
+    // rolled rim
+    ellPath(ctx, rim, r);
+    ctx.strokeStyle = 'rgba(140,155,185,0.6)'; ctx.lineWidth = r * 0.22; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = r * 0.12; ctx.stroke();
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,1)'; ctx.lineWidth = r * 0.07; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.ellipse(rim[0] * r, rim[1] * r, rim[2] * r, rim[3] * r, 0, Math.PI * 1.08, Math.PI * 1.42); ctx.stroke();
+    ctx.restore();
+    // collar edge with snap tabs
+    ellPath(ctx, neck, r); ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = r * 0.08; ctx.stroke();
+    ctx.fillStyle = 'rgba(200,210,228,0.95)';
+    for (const a of [0.55, 1.1, 2.05, 2.6]) {
+      ctx.beginPath(); ctx.arc((neck[0] + Math.cos(a) * neck[2]) * r, (neck[1] + Math.sin(a) * neck[3]) * r, r * 0.07, 0, TAU); ctx.fill();
+    }
+    // the little label, on the outer wall
+    const lx = (rim[0] + rim[2] * 0.55) * r, ly = (rim[1] + rim[3] * 0.62) * r;
+    ctx.save(); ctx.translate(lx, ly); ctx.rotate(-0.35);
+    ctx.fillStyle = '#fff'; ctx.fillRect(-r * 0.3, -r * 0.16, r * 0.6, r * 0.32);
+    ctx.fillStyle = '#3a6ea5'; ctx.fillRect(r * 0.1, -r * 0.16, r * 0.2, r * 0.32);
+    ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.arc(-r * 0.18, -r * 0.05, r * 0.05, 0, TAU); ctx.fill();
     ctx.restore();
   }
 
