@@ -14,6 +14,8 @@
     junie: { power: 0.95, grav: 1.45, comet: 1.3, wall: 0.6, label: 'Light: bends round planets more' },
     zeke: { power: 1.25, grav: 0.65, comet: 1.2, wall: 0.55, label: 'Heavy: big power, bends less' },
     sebbie: { power: 1, grav: 1, comet: 1.65, wall: 0.85, label: 'Bouncy: super comet bounces' },
+    babyjunie: { power: 0.9, grav: 1.7, comet: 1.35, wall: 0.65, size: 0.72, label: 'Tiny: squeezes through gaps, bends lots' },
+    finn: { power: 1.05, grav: 0.9, comet: 1.45, wall: 0.9, drag: 0.09, size: 1.1, label: 'Floaty: hardly slows down' },
   };
 
   function rng(seed) {
@@ -107,13 +109,14 @@
       ax += (f * dx) / d; ay += (f * dy) / d;
     }
     b.vx += ax * dt; b.vy += ay * dt;
-    const k = 1 - (b.t > WP.maxT ? WP.brake : WP.drag) * dt;
+    const k = 1 - (b.t > WP.maxT ? WP.brake : st.drag || WP.drag) * dt;
+    const dr = WP.dogR * (st.size || 1);
     b.vx *= k; b.vy *= k;
     b.x += b.vx * dt; b.y += b.vy * dt;
     b.t += dt;
     let ev = null;
     for (const c of items.comets) {
-      const dx = b.x - c.x, dy = b.y - c.y, d = Math.hypot(dx, dy) || 1e-6, minD = c.r + WP.dogR * 0.7;
+      const dx = b.x - c.x, dy = b.y - c.y, d = Math.hypot(dx, dy) || 1e-6, minD = c.r + dr * 0.7;
       if (d < minD) {
         const nx = dx / d, ny = dy / d, vn = b.vx * nx + b.vy * ny;
         if (vn < 0) {
@@ -127,14 +130,14 @@
     }
     for (const p of items.planets) {
       const dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy) || 1e-6;
-      if (d < p.r + WP.dogR * 0.7) {
+      if (d < p.r + dr * 0.7) {
         const nx = dx / d, ny = dy / d;
-        b.x = p.x + nx * (p.r + WP.dogR * 0.8); b.y = p.y + ny * (p.r + WP.dogR * 0.8);
+        b.x = p.x + nx * (p.r + dr * 0.8); b.y = p.y + ny * (p.r + dr * 0.8);
         b.vx = 0; b.vy = 0;
         return { type: 'land', p, nx, ny };
       }
     }
-    const r = WP.dogR;
+    const r = dr;
     if (b.x < r) { b.x = r; b.vx = Math.abs(b.vx) * st.wall; ev = ev || { type: 'wall' }; }
     if (b.y < r) { b.y = r; b.vy = Math.abs(b.vy) * st.wall; ev = ev || { type: 'wall' }; }
     if (b.y > 100 - r) { b.y = 100 - r; b.vy = -Math.abs(b.vy) * st.wall; ev = ev || { type: 'wall' }; }

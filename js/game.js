@@ -33,6 +33,10 @@
   const finishedGame = () => prog.done.includes(LAST_MAIN);
   const sebbieUnlocked = () => !!prog.sebbie;
   const walkUnlocked = () => sebbieUnlocked();
+  // Space Walkies rewards: best distance unlocks new playable characters
+  const BABY_AT = 300, FINN_AT = 600;
+  const babyUnlocked = () => walkUnlocked() && (prog.walkBest || 0) >= BABY_AT;
+  const finnUnlocked = () => walkUnlocked() && (prog.walkBest || 0) >= FINN_AT;
   function resetProgress() { prog.done = []; prog.coneOff = false; prog.metZeke = false; prog.sebbie = false; prog.crew = null; prog.sawWalk = false; saveProg(); applyCrew(); }
 
   // ---------- dogs ----------
@@ -44,10 +48,14 @@
     junie: { id: 'junie', name: 'Junie', key: 'j', color: A.COLORS.j, x: 90, y: 92, tilt: 0, phase: 2.1, size: 1, cone: false, anim: null, thrust: false, chomp: 0 },
     zeke: { id: 'zeke', name: 'Zeke', key: 'z', color: A.COLORS.z, x: 50, y: 92, tilt: 0, phase: 4.2, size: 1.12, cone: false, anim: null, thrust: false, chomp: 0 },
     sebbie: { id: 'sebbie', name: 'Sebbie', key: null, color: A.COLORS.s, x: 50, y: 92, tilt: 0, phase: 1.2, size: 1, cone: false, anim: null, thrust: false, chomp: 0 },
+    babyjunie: { id: 'babyjunie', name: 'Baby Junie', key: null, color: A.COLORS.b, x: 50, y: 92, tilt: 0, phase: 3.3, size: 0.82, cone: false, anim: null, thrust: false, chomp: 0 },
+    finn: { id: 'finn', name: 'Mr Finn', full: 'Mr Finn Boffington', key: null, color: A.COLORS.f, x: 50, y: 92, tilt: 0, phase: 5.1, size: 0.95, cone: false, anim: null, thrust: false, chomp: 0 },
   };
-  const ALL = [dogs.alfie, dogs.junie, dogs.zeke, dogs.sebbie];
-  const DEEP = { alfie: A.COLORS.aDeep, junie: A.COLORS.jDeep, zeke: A.COLORS.zDeep, sebbie: A.COLORS.sDeep };
+  const ALL = [dogs.alfie, dogs.junie, dogs.zeke, dogs.sebbie, dogs.babyjunie, dogs.finn];
+  const DEEP = { alfie: A.COLORS.aDeep, junie: A.COLORS.jDeep, zeke: A.COLORS.zDeep, sebbie: A.COLORS.sDeep, babyjunie: A.COLORS.bDeep, finn: A.COLORS.fDeep };
   const PATSYM = { a: '+', j: '×', z: '⊞' };
+  // round face pictures: Mr Finn's picture is his whole body, so he has a separate face crop
+  const faceSrc = (id) => (id === 'finn' ? 'assets/finn_face.png' : `assets/${id}.png`);
   // the crew only changes once the whole game has been finished
   function applyCrew() {
     KEYS = finishedGame() && prog.crew ? { ...prog.crew } : { ...DEFAULT_CREW };
@@ -56,7 +64,7 @@
   }
   const slotCol = (k) => dogs[KEYS[k]].color;
   const slotDeep = (k) => DEEP[KEYS[k]];
-  const COLOR_WORD = { alfie: 'gold', junie: 'blue', zeke: 'red', sebbie: 'purple' };
+  const COLOR_WORD = { alfie: 'gold', junie: 'blue', zeke: 'red', sebbie: 'purple', babyjunie: 'pink', finn: 'green' };
   const SLOT_OF_NAME = { Alfie: 'a', Junie: 'j', Zeke: 'z' }, SLOT_OF_COLOR = { gold: 'a', blue: 'j', red: 'z' };
   // level text is written for the default crew; swap in whoever fills each slot
   function crewText(txt) {
@@ -67,7 +75,8 @@
       return w[0] === w[0].toUpperCase() ? c[0].toUpperCase() + c.slice(1) : c;
     });
   }
-  const unlockedDogs = () => ALL.filter((d) => d.id !== 'zeke' || zekeUnlocked()).filter((d) => d.id !== 'sebbie' || sebbieUnlocked());
+  const UNLOCK = { zeke: () => zekeUnlocked(), sebbie: () => sebbieUnlocked(), babyjunie: () => babyUnlocked(), finn: () => finnUnlocked() };
+  const unlockedDogs = () => ALL.filter((d) => !UNLOCK[d.id] || UNLOCK[d.id]());
   const dogByKey = (k) => dogs[KEYS[k]];
   let active = 'alfie';
 
@@ -189,11 +198,11 @@
   // ---------- UI ----------
   const ui = {
     top: $('topbar'), bar: $('dogbar'), toast: $('toast'), title: $('title'), win: $('win'), end: $('endPanel'), pack: $('packPanel'),
-    btnAlfie: $('btnAlfie'), btnJunie: $('btnJunie'), btnZeke: $('btnZeke'), btnSebbie: $('btnSebbie'), btnHint: $('btnHint'), btnReset: $('btnReset'),
+    btnAlfie: $('btnAlfie'), btnJunie: $('btnJunie'), btnZeke: $('btnZeke'), btnSebbie: $('btnSebbie'), btnBaby: $('btnBaby'), btnFinn: $('btnFinn'), btnHint: $('btnHint'), btnReset: $('btnReset'),
     btnMap: $('btnMap'), btnMute: $('btnMute'), lvlName: $('lvlName'), mapFoot: $('mapFoot'), btnGalaxy: $('btnGalaxy'),
     btnCrew: $('btnCrew'), crew: $('crewPanel'), seb: $('sebbiePanel'), walk: $('walkPanel'),
   };
-  const BTN = { alfie: ui.btnAlfie, junie: ui.btnJunie, zeke: ui.btnZeke, sebbie: ui.btnSebbie };
+  const BTN = { alfie: ui.btnAlfie, junie: ui.btnJunie, zeke: ui.btnZeke, sebbie: ui.btnSebbie, babyjunie: ui.btnBaby, finn: ui.btnFinn };
   const btnFor = (id) => BTN[id];
   function showUI({ top = false, bar = false, title = false, mapFoot = false }) {
     ui.top.classList.toggle('hidden', !top);
@@ -238,7 +247,8 @@
     }
     $('titleStats').innerHTML = stats;
     $('btnPlay').textContent = prog.done.length ? 'Keep flying!' : 'Play';
-    $('tagline').textContent = sebbieUnlocked() ? "Alfie, Junie, Zeke & Sebbie's space treat adventure"
+    $('tagline').textContent = unlockedDogs().length > 4 ? "The whole crew's space treat adventure"
+      : sebbieUnlocked() ? "Alfie, Junie, Zeke & Sebbie's space treat adventure"
       : zekeUnlocked() ? "Alfie, Junie & Zeke's space treat adventure" : "Alfie & Junie's space treat adventure";
   }
   let toastTimer = null;
@@ -297,7 +307,7 @@
   }
 
   function drawFaceBadge(id, bx, by, br, col) {
-    const im = A.imgs[id];
+    const im = A.imgs[id === 'finn' ? 'finnface' : id];
     ctx.save(); ctx.beginPath(); ctx.arc(bx, by, br, 0, TAU); ctx.fillStyle = '#20184d'; ctx.fill(); ctx.clip();
     if (im && im.naturalWidth) { const h = br * 2.3, w = h * im.naturalWidth / im.naturalHeight; ctx.drawImage(im, bx - w / 2, by - h / 2, w, h); }
     ctx.restore();
@@ -921,6 +931,8 @@
         ctx.save(); ctx.textAlign = 'center'; ctx.font = `800 ${Math.max(11, pl(3))}px "Baloo 2", system-ui, sans-serif`;
         ctx.fillStyle = '#8ff3ff'; ctx.fillText('Space Walkies', x, y - r - pl(2.5));
         if (prog.walkBest) { ctx.fillStyle = '#ffe066'; ctx.fillText(`Best ${prog.walkBest} m`, x, y + r + pl(4.5)); }
+        const next = !babyUnlocked() ? BABY_AT : !finnUnlocked() ? FINN_AT : 0;
+        if (next) { ctx.fillStyle = '#ff8fc8'; ctx.fillText(`${next} m: ? friend`, x, y + r + pl(prog.walkBest ? 8.3 : 4.5)); }
         ctx.restore();
       }
       for (const d of this.crew) drawDogAt(d, 3.8);
@@ -1016,7 +1028,7 @@
     enter() {
       showUI({ top: true, bar: true });
       const { i, lv, cur, puzzle, keys } = LEVEL;
-      ui.bar.classList.remove('walk');
+      ui.bar.classList.remove('walk', 'many');
       for (const d of ALL) { BTN[d.id].classList.remove('used'); BTN[d.id].querySelector('.nm').textContent = d.name; }
       ui.lvlName.textContent = lv.stages ? `London: ${cur.name} ${LEVEL.stage + 1}/${lv.stages.length}` : `${i + 1}. ${lv.name}`;
       ui.btnMap.textContent = '🗺️'; ui.btnMap.setAttribute('aria-label', 'Galaxy map');
@@ -1225,6 +1237,8 @@
       applyCone(); applyCrew(); updateCounts();
       stopDogs(); parts = []; bubbles = [];
       this.team = unlockedDogs();
+      this.shotsMax = Math.min(4, this.team.length);
+      ui.bar.classList.toggle('many', this.team.length > 4);
       this.used = []; this.shots = []; this.eaten = new Set(); this.got = {}; this.squash = {};
       this.pos = [WP.startX, WP.startY];
       this.cur = null; this.flight = null; this.aim = null; this.state = 'pick';
@@ -1239,7 +1253,9 @@
       }
       ui.btnMap.textContent = '🗺️'; ui.btnMap.setAttribute('aria-label', 'Galaxy map');
       ui.lvlName.textContent = 'Space Walkies';
-      toast(`Space Walkies! Pick a dog to launch. Each dog gets one go, starting where the last one stopped. ${prog.walkBest ? `Your best: ${prog.walkBest} m` : 'How far can the pack go?'}`, 7000);
+      const goal = !babyUnlocked() ? `Reach ${BABY_AT} m to unlock a surprise friend!` : !finnUnlocked() ? `Reach ${FINN_AT} m to unlock another surprise friend!` : '';
+      const pickTxt = this.team.length > 4 ? 'Pick any 4 of the crew: each one gets one go' : 'Each dog gets one go';
+      toast(`Space Walkies! ${pickTxt}, starting where the last one stopped. ${prog.walkBest ? `Your best: ${prog.walkBest} m.` : ''} ${goal}`, 7500);
     },
     dist() {
       const x = this.flight ? this.flight.b.x : this.pos[0];
@@ -1252,12 +1268,15 @@
       const d = dogs[id];
       this.cur = id; this.state = 'aim';
       d.x = this.pos[0]; d.y = this.pos[1]; d.anim = null; d.tilt = 0; d.thrust = false;
-      setActive(id);
+      setActive(id, true);
+      sparks(d.x, d.y, d.color, 8, 20);
       say(d, WK.STYLE[id].label, 2.6);
+      SND.woof(id);
     },
     down(w) {
       if (this.state === 'pick') {
         for (const d of this.team) if (!this.used.includes(d.id)) flash(BTN[d.id], 'pulse');
+        if (this.used.length >= this.shotsMax) return;
         toast('Pick a dog at the bottom first!', 2000);
         return;
       }
@@ -1298,17 +1317,33 @@
       else say(d, 'Phew, out of puff!', 2);
       setTimeout(() => SND.woof(id), 300);
       this.cur = null;
-      if (this.used.length >= this.team.length) { this.state = 'done'; setTimeout(() => this.finish(), 1600); }
-      else { this.state = 'pick'; setTimeout(() => { if (this.state === 'pick' && scene === this) toast('Who goes next? Pick a dog.', 2500); }, 1200); }
+      if (this.used.length >= this.shotsMax) {
+        this.state = 'done';
+        for (const dd of this.team) if (!this.used.includes(dd.id)) BTN[dd.id].classList.add('used');
+        setTimeout(() => this.finish(), 1600);
+      }
+      else {
+        this.state = 'pick';
+        const left = this.shotsMax - this.used.length;
+        setTimeout(() => { if (this.state === 'pick' && scene === this) toast(left === 1 ? 'Last go! Who will it be?' : 'Who goes next? Pick a dog.', 2500); }, 1200);
+      }
     },
     finish() {
       if (scene !== this) return;
       const total = Math.round(this.pos[0] - WP.startX);
       const best = total > (prog.walkBest || 0);
+      const had = unlockedDogs().map((d) => d.id);
       if (best) { prog.walkBest = total; saveProg(); }
+      const fresh = unlockedDogs().filter((d) => !had.includes(d.id));
+      $('walkUnlock').innerHTML = fresh.map((d) => `<div class="unl" style="border-color:${d.color}"><img src="${faceSrc(d.id)}" alt=""><span><b>${d.full || d.name}</b> has joined the crew!</span></div>`).join('') +
+        (fresh.length ? '<small class="unlnote">Fly with them here, or choose them with 🐾 Crew on the map.</small>' : '');
+      $('walkUnlock').classList.toggle('hidden', !fresh.length);
+      ui.walk.classList.toggle('unlocked', !!fresh.length);
+      fresh.forEach((d, k) => setTimeout(() => SND.woof(d.id), 900 + k * 600));
+      if (fresh.length) { applyCrew(); updateCounts(); }
       $('walkDist').textContent = `${total} m`;
       $('walkBest').textContent = best ? 'New best! 🏆' : `Your best: ${prog.walkBest} m`;
-      $('walkDogs').innerHTML = this.shots.map((s) => `<span style="border-color:${dogs[s.id].color}"><img src="assets/${s.id}.png" alt=""><b>${dogs[s.id].name}</b><i>${s.gain} m</i></span>`).join('');
+      $('walkDogs').innerHTML = this.shots.map((s) => `<span style="border-color:${dogs[s.id].color}"><img src="${faceSrc(s.id)}" alt=""><b>${dogs[s.id].name}</b><i>${s.gain} m</i></span>`).join('');
       const got = Object.keys(this.got);
       $('walkTreats').innerHTML = got.length ? 'Treats grabbed: ' + got.map((t) => `${iconHTML(t)} ${this.got[t]}`).join(' &nbsp; ') : 'Fly through treats to grab them!';
       hideToast();
@@ -1386,6 +1421,21 @@
           ctx.fillText('Best', px(bx + 1), py(17)); ctx.restore();
         }
       }
+      // unlock goals: a "?" until reached, then the friend's face
+      for (const [m, id, ok] of [[BABY_AT, 'babyjunie', babyUnlocked()], [FINN_AT, 'finn', finnUnlocked()]]) {
+        const gx = WP.startX + m;
+        if (gx < xa - 8 || gx > xb + 8) continue;
+        const col = dogs[id].color;
+        ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = pl(0.5); ctx.setLineDash([pl(1.5), pl(1)]);
+        ctx.beginPath(); ctx.moveTo(px(gx), py(98)); ctx.lineTo(px(gx), py(16)); ctx.stroke(); ctx.restore();
+        if (ok) drawFaceBadge(id, px(gx), py(12), pl(3.2), col);
+        else {
+          ctx.save(); ctx.fillStyle = '#20184d'; ctx.strokeStyle = col; ctx.lineWidth = pl(0.6);
+          ctx.beginPath(); ctx.arc(px(gx), py(12), pl(3.2), 0, TAU); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = col; ctx.font = `800 ${pl(4)}px "Baloo 2", system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('?', px(gx), py(12.3)); ctx.restore();
+        }
+      }
       // start pad
       if (xa < WP.startX + 10) {
         ctx.save(); ctx.strokeStyle = 'rgba(255,224,102,0.7)'; ctx.lineWidth = pl(0.6); ctx.setLineDash([pl(1.2), pl(1)]);
@@ -1447,7 +1497,7 @@
     const c = prog.crew || DEFAULT_CREW;
     document.querySelectorAll('#crewPanel .slot').forEach((el) => {
       const d = dogs[c[el.dataset.slot]];
-      el.querySelector('img').src = `assets/${d.id}.png`;
+      el.querySelector('img').src = faceSrc(d.id);
       el.querySelector('.nm').textContent = d.name;
       el.style.borderColor = d.color;
       el.style.boxShadow = `0 0 18px ${d.color}88`;
@@ -1539,7 +1589,7 @@
   tap($('btnPlay'), () => { SND.bleep(4); setScene(MapScene); });
   tap(ui.btnMap, () => { SND.boop(); if (scene === MapScene) setScene(TitleScene); else if (scene === WalkiesScene) setScene(MapScene, { page: 1 }); else mapForLevel(); });
   tap(ui.btnMute, () => setMuted(!prog.muted));
-  for (const id of ['alfie', 'junie', 'zeke', 'sebbie']) tap(BTN[id], () => { if (scene === WalkiesScene) WalkiesScene.pick(id); else if (active !== id) setActive(id); else SND.woof(id); });
+  for (const id of Object.keys(BTN)) tap(BTN[id], () => { if (scene === WalkiesScene) WalkiesScene.pick(id); else if (active !== id) setActive(id); else SND.woof(id); });
   tap(ui.btnHint, () => { if (LEVEL && LEVEL.state === 'play') { SND.sparkle(); LEVEL.puzzle.hint(); } });
   tap(ui.btnReset, () => { if (LEVEL && LEVEL.puzzle.reset) LEVEL.puzzle.reset(); });
   tap($('btnNext'), () => { const n = LEVEL.i + 1; if (n < LEVELS.length) startLevel(n); else mapForLevel(); });
@@ -1589,7 +1639,7 @@
   resize();
   makeIcons();
   setMuted(!!prog.muted);
-  A.loadImages([['alfie', 'assets/alfie.png'], ['junie', 'assets/junie.png'], ['zeke', 'assets/zeke.png'], ['sebbie', 'assets/sebbie.png']], () => {
+  A.loadImages([['alfie', 'assets/alfie.png'], ['junie', 'assets/junie.png'], ['zeke', 'assets/zeke.png'], ['sebbie', 'assets/sebbie.png'], ['babyjunie', 'assets/babyjunie.png'], ['finn', 'assets/finn.png'], ['finnface', 'assets/finn_face.png']], () => {
     applyCrew();
     setScene(TitleScene);
     requestAnimationFrame(frame);

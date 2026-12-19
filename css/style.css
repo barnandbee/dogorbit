@@ -250,3 +250,58 @@ button.big:active { transform: translateY(4px); box-shadow: 0 2px 0 #b45d12, 0 6
   .panel.end .row { gap: 10px; }
   .panel.end button.big { padding-top: 8px; padding-bottom: 8px; font-size: 22px; }
 }
+
+/* Baby Junie and Mr Finn Boffington */
+.dogbtn.babyjunie.active { border-color: #ff8fc8; background: rgba(255,143,200,0.22); box-shadow: 0 0 22px rgba(255,143,200,0.7); transform: scale(1.06); }
+.dogbtn.finn.active { border-color: #7fe36b; background: rgba(127,227,107,0.22); box-shadow: 0 0 22px rgba(127,227,107,0.7); transform: scale(1.06); }
+.dogbtn.babyjunie .pat { background: #ff8fc8; }
+.dogbtn.finn .pat { background: #7fe36b; }
+#walkUnlock { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+#walkUnlock .unl { display: flex; align-items: center; gap: 10px; text-align: left; padding: 6px 12px; border: 3px solid #fff; border-radius: 18px; background: rgba(255,255,255,0.08); animation: popin .5s cubic-bezier(.2,1.6,.4,1); }
+#walkUnlock .unl img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; background: #2a2160; flex: none; }
+#walkUnlock .unl span { font-size: 16px; line-height: 1.25; }
+#walkUnlock .unlnote { font-size: 13px; opacity: 0.85; }
+/* Space Walkies with more than four to choose from */
+#dogbar.walk.many { gap: 5px; padding-left: 6px; padding-right: 6px; }
+#dogbar.walk.many .dogbtn { width: clamp(54px, 15.5vw, 120px); height: 80px; border-radius: 18px; }
+#dogbar.walk.many .dogbtn .face { width: 44px; height: 44px; }
+#dogbar.walk.many .dogbtn .nm { font-size: clamp(11px, 3vw, 16px); white-space: nowrap; }
+#dogbar.walk.many.side .dogbtn { width: 104px; height: 80px; }
+#dogbar.walk.many.side #btnAlfie { left: 14px; bottom: calc(194px + env(safe-area-inset-bottom)); }
+#dogbar.walk.many.side #btnJunie { left: 14px; bottom: calc(104px + env(safe-area-inset-bottom)); }
+#dogbar.walk.many.side #btnBaby { left: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); }
+#dogbar.walk.many.side #btnZeke { right: 14px; bottom: calc(194px + env(safe-area-inset-bottom)); }
+#dogbar.walk.many.side #btnSebbie { right: 14px; bottom: calc(104px + env(safe-area-inset-bottom)); }
+#dogbar.walk.many.side #btnFinn { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); }
+@media (max-height: 500px) {
+  #dogbar.walk.many.side .dogbtn { width: 96px; height: 62px; }
+  #dogbar.walk.many.side .dogbtn .face { width: 34px; height: 34px; }
+  #dogbar.walk.many.side .dogbtn .nm { font-size: 13px; }
+  #dogbar.walk.many.side #btnAlfie, #dogbar.walk.many.side #btnZeke { bottom: calc(150px + env(safe-area-inset-bottom)); }
+  #dogbar.walk.many.side #btnJunie, #dogbar.walk.many.side #btnSebbie { bottom: calc(82px + env(safe-area-inset-bottom)); }
+  #walkUnlock { margin-top: 4px; }
+  #walkUnlock .unl img { width: 38px; height: 38px; }
+  #walkUnlock { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  #walkUnlock .unl { padding: 3px 10px; }
+  #walkUnlock .unl span { font-size: 14px; }
+  #walkUnlock .unlnote { display: none; }
+}
+#walkPanel .panel { max-height: calc(100vh - 16px); overflow-y: auto; }
+#walkPanel.unlocked h2 { font-size: 30px; }
+#walkPanel.unlocked .walkDist { font-size: 40px; }
+#walkPanel.unlocked .walkDogs img { width: 34px; height: 34px; }
+#walkPanel.unlocked .walkDogs b { display: none; }
+#walkUnlock .unl img { width: 46px; height: 46px; }
+#walkPanel.unlocked #walkTreats { margin: 6px 0 10px; }
+@media (max-width: 400px) {
+  #walkPanel .panel { padding-left: 14px; padding-right: 14px; }
+  .walkDogs span { width: 58px; }
+}
+@media (max-height: 700px) {
+  #walkPanel.unlocked .unlnote, #walkPanel.unlocked #walkTreats { display: none; }
+  #walkPanel.unlocked .walkDist { font-size: 34px; }
+  #walkPanel.unlocked #walkUnlock { margin: 8px 0 12px; }
+}
+@media (max-height: 500px) {
+  #walkPanel.unlocked .walkDogs { display: none; }
+}

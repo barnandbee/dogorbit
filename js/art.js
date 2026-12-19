@@ -6,10 +6,12 @@
     j: '#5fd3ff', jDeep: '#1c8fd6',
     z: '#ff6b4a', zDeep: '#c43d22',
     s: '#b47cff', sDeep: '#7a3fd1',
+    b: '#ff8fc8', bDeep: '#d6509a',
+    f: '#7fe36b', fDeep: '#3fa83a',
   };
   // per-dog face placement inside the helmet: image height and vertical offset (head radii)
-  const FACE = { alfie: [2.15, 0.02], junie: [2.25, 0.08], zeke: [2.2, 0.08], sebbie: [2.12, 0.04] };
-  const PAW = { alfie: '#b9ab9f', junie: '#3a3a44', zeke: '#c98a4a', sebbie: '#c98a4a' };
+  const FACE = { alfie: [2.15, 0.02], junie: [2.25, 0.08], zeke: [2.2, 0.08], sebbie: [2.12, 0.04], babyjunie: [2.05, 0.1] };
+  const PAW = { alfie: '#b9ab9f', junie: '#3a3a44', zeke: '#c98a4a', sebbie: '#c98a4a', babyjunie: '#3a3a44' };
 
   const imgs = {};
   function loadImages(list, done) {
@@ -345,8 +347,10 @@
     ctx.scale(sc, sc);
 
     if (opt.active) {
-      glow(ctx, 0, r * 0.6, r * 3.1, { alfie: 'rgba(255,194,61,0.55)', junie: 'rgba(95,211,255,0.55)', zeke: 'rgba(255,107,74,0.55)', sebbie: 'rgba(180,124,255,0.55)' }[dog.id]);
+      glow(ctx, 0, r * 0.6, r * 3.1, { alfie: 'rgba(255,194,61,0.55)', junie: 'rgba(95,211,255,0.55)', zeke: 'rgba(255,107,74,0.55)', sebbie: 'rgba(180,124,255,0.55)', babyjunie: 'rgba(255,143,200,0.55)', finn: 'rgba(127,227,107,0.55)' }[dog.id]);
     }
+
+    if (dog.id === 'finn') { drawFinn(ctx, dog, r, t, opt); ctx.restore(); return; }
 
     const furPaw = PAW[dog.id] || '#888';
     const suit = '#f4f6fb', suitLine = '#9aa3b8';
@@ -442,6 +446,45 @@
     ctx.fillStyle = 'rgba(255,255,255,0.8)';
     ctx.beginPath(); ctx.arc(r * 0.55, -r * 0.62, r * 0.07, 0, TAU); ctx.fill();
     ctx.restore();
+  }
+
+  // Mr Finn Boffington is a whole plush rectangle, so he floats inside a glass space bubble
+  // instead of wearing a suit. Same footprint as a dog: roughly -1.2r..2.5r tall.
+  function drawFinn(ctx, dog, r, t, opt) {
+    const cy = r * 0.65, R = r * 1.85;
+    // jetpack flame under the bubble
+    if (opt.thrust) {
+      const fl = 0.7 + 0.3 * Math.sin(t * 40);
+      for (const s of [-1, 1]) {
+        const fx = s * r * 0.4, fy = cy + R * 0.96;
+        const g = ctx.createLinearGradient(fx, fy, fx, fy + r * 1.1 * fl);
+        g.addColorStop(0, '#fff3b0'); g.addColorStop(0.5, '#ff9f1c'); g.addColorStop(1, 'rgba(255,60,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(fx - r * 0.16, fy); ctx.lineTo(fx + r * 0.16, fy); ctx.lineTo(fx, fy + r * 1.1 * fl); ctx.closePath(); ctx.fill();
+      }
+    }
+    ctx.fillStyle = 'rgba(150,200,255,0.16)';
+    ctx.beginPath(); ctx.arc(0, cy, R, 0, TAU); ctx.fill();
+    const im = imgs.finn;
+    if (im && im.complete && im.naturalWidth) {
+      const h = R * 1.62, w = h * (im.naturalWidth / im.naturalHeight);
+      const bob = opt.chomp ? Math.sin(t * 30) * r * 0.06 : 0;
+      ctx.save();
+      ctx.translate(0, cy + bob);
+      ctx.rotate(Math.sin(t * 2.2 + (dog.phase || 0)) * 0.07);
+      ctx.drawImage(im, -w / 2, -h / 2 + R * 0.04, w, h);
+      ctx.restore();
+    }
+    const hg = ctx.createRadialGradient(-R * 0.3, cy - R * 0.35, R * 0.2, 0, cy, R * 1.05);
+    hg.addColorStop(0, 'rgba(255,255,255,0.04)'); hg.addColorStop(0.8, 'rgba(170,220,255,0.07)'); hg.addColorStop(1, 'rgba(170,220,255,0.38)');
+    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, cy, R, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = r * 0.08; ctx.stroke();
+    ctx.strokeStyle = dog.color; ctx.lineWidth = r * 0.12;
+    ctx.beginPath(); ctx.arc(0, cy, R * 1.02, Math.PI * 0.3, Math.PI * 0.7); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = r * 0.1;
+    ctx.beginPath(); ctx.arc(0, cy, R * 0.88, Math.PI * 1.1, Math.PI * 1.45); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.beginPath(); ctx.arc(R * 0.5, cy - R * 0.6, r * 0.08, 0, TAU); ctx.fill();
   }
 
   // Alfie's cone: a translucent truncated cone, collar at the neck, wide rim facing out.

@@ -8,6 +8,8 @@ Finish Zeke's Galaxy and a secret level opens: a three-stop London tour (Big Ben
 
 Once Sebbie has joined, one last secret appears: **Space Walkies**. Each of the four dogs gets one launch, and each launch starts where the last dog stopped. Fly round planets on the gravity bend, bounce off the bouncy comets, and grab treats on the way. A dog stops when it lands on a planet or runs out of puff. The course goes on forever but is the same every time, so you can learn it and beat your best distance. Each dog flies in its own way: Alfie is the all-rounder, Junie is light and bends round planets more, Zeke is heavy with lots of power, and Sebbie gets extra bounce off comets.
 
+Space Walkies also unlocks two more playable characters. Reach **300 m** and Baby Junie joins the crew: tiny, so she squeezes through gaps and bends round planets the most. Reach **600 m** and Mr Finn Boffington, everyone's favourite fun blue rectangle, floats in inside a space bubble: he hardly slows down. Once unlocked, they can fly on Space Walkies (still 4 launches, each one a different character) and fill any spot in the 🐾 Crew on every level. Baby Junie's colour is pink and Mr Finn's is green.
+
 After the whole game is finished, the **🐾 Crew** button on the map lets you choose which dogs fly. There are three spots: the **+** booper, the **×** booper and the big-square booper. Any dog can fill any spot and brings its own colour with it (Alfie gold, Junie blue, Zeke red, Sebbie purple). The crew you pick is used on every level until you change it.
 
 **Play:** https://barnandbee.github.io/dogorbit/
@@ -35,6 +37,6 @@ The bone button gives a hint on every level. Progress, treat counts and the mute
 - `js/art.js`: drawing the dogs, treats, planets, stars, the London skyline and the Tube train
 - `js/audio.js`: synthesised bleeps, barks and music (no sound files)
 - `js/game.js`: screens, puzzles and controls
-- `assets/`: Alfie's, Junie's, Zeke's and Sebbie's faces, cut out from photos
+- `assets/`: Alfie's, Junie's, Zeke's, Sebbie's and Baby Junie's faces, and Mr Finn Boffington, cut out from photos
 
 No build step. To run it locally, serve the folder (for example `python3 -m http.server`) and open http://localhost:8000.
